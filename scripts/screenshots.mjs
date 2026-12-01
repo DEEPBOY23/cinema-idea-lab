@@ -73,6 +73,10 @@ try {
     ['28-menu-plus', '#/', '.tabbar > button:last-of-type'],
     ['05e-tiroir-variantes', '#/ideas', '.ic-drawer-btn'],
     ['01-accueil', '#/'],
+    ['01m-mission-15min', '#/', '.seg button:nth-child(1)'],
+    ['01m-mission-1h', '#/', '.seg button:nth-child(2)'],
+    ['01m-mission-2h', '#/', '.seg button:nth-child(3)'],
+    ['01m-mission-demi-journee', '#/', '.seg button:nth-child(4)'],
     ['02-bac-a-idees', '#/bac'],
     ['03-formats', '#/formats'],
     ['04-format-color-stories', '#/formats/fmt-color-stories'],
@@ -111,6 +115,7 @@ try {
       });
       if (FULL) await page.addStyleTag({ content: '.tabbar{position:static!important;margin:16px 12px} .main{padding-bottom:16px!important} .topbar-wrap{position:static!important}' });
       if (click) { await page.click(click).catch(() => {}); await new Promise((r) => setTimeout(r, 400)); }
+      if (name.startsWith('01m')) await page.evaluate(() => { const c = document.querySelector('.mission')?.closest('.card'); if (c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 70); });
       await new Promise((r) => setTimeout(r, 1200));
       cur = `${device} ${name}`;
       if (process.env.DRAG && name === '05e-tiroir-variantes') {

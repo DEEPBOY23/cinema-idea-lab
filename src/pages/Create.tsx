@@ -51,6 +51,7 @@ export default function Create() {
       <div className="page-head">
         <div>
           <h1>Créer</h1>
+          <div className="seg create-mode"><button className={'on'} onClick={() => { location.hash = "/creer"; }}>Une phrase</button><button className={''} onClick={() => { location.hash = "/bac"; }}>Plusieurs à la fois</button></div>
           <p className="muted small">Une phrase, une idée ou un script, même partiel. L’assistant en tire plusieurs idées de posts : angles, formats, temps estimé et structure (Hook · Intro · Angles · Contradiction · Conclusion).</p>
         </div>
       </div>

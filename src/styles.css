@@ -1090,3 +1090,63 @@ body:has(.more-sheet) .demo-banner { display: none; }
 .info-link { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .84rem !important; color: #f1c7a8 !important; }
 .grid.four { grid-template-columns: 1fr 1fr; }
 @media (min-width: 680px) { .grid.four { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---- Accueil : mission du jour ---- */
+.mission { margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(224, 138, 82, .08); border: 1px solid rgba(224, 138, 82, .28); }
+.mission-head { display: flex; align-items: center; gap: 10px; }
+.mission-head b { font-size: 1.08rem; }
+.mission-time { font-size: .72rem; padding: 2px 9px; border-radius: 999px; background: #e08a52; color: #1c1815; font-weight: 600; }
+.mission p { margin: 6px 0 10px; opacity: .85; }
+.mission-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mission-steps li { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.mission-steps li span { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .7rem; background: rgba(224, 138, 82, .35); }
+.mission-steps li + li::before { content: '→'; margin: 0 2px 0 -2px; opacity: .45; }
+.mission-ai { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.mission-steps { gap: 6px 22px; }
+.mission-steps li { position: relative; }
+.mission-steps li + li::before { position: absolute; left: -16px; margin: 0; }
+
+/* ---- Accueil : reprendre mes idées ---- */
+.resume-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.resume-list li { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); cursor: pointer; }
+.resume-list li:active { background: rgba(255, 255, 255, .08); }
+.resume-pct { font-size: .82rem; white-space: nowrap; opacity: .8; font-variant-numeric: tabular-nums; }
+.resume-pct b { color: #e08a52; opacity: 1; }
+.resume-bar { position: relative; height: 6px; margin: 8px 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.resume-bar i { position: absolute; top: 0; bottom: 0; left: 0; background: rgba(248, 249, 250, .55); border-radius: 999px; }
+.resume-bar i.gain { background: repeating-linear-gradient(135deg, #e08a52 0 6px, rgba(224, 138, 82, .6) 6px 12px); }
+.resume-variant { color: #a487d6; }
+
+/* ---- Accueil : Créer / Mes idées / À finir ---- */
+.home-entries { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-bottom: 16px; }
+.entry { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 20px; color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.entry b { font-size: 1.1rem; font-weight: 600; margin-top: 4px; }
+.entry small { font-size: .78rem; opacity: .65; }
+.entry.create { border-color: rgba(224, 138, 82, .55); background: rgba(224, 138, 82, .1); }
+.entry.create svg { color: #e08a52; }
+.entry-main { display: flex; flex-direction: column; gap: 4px; color: inherit; }
+.entry-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.entry-actions .btn { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 520px) { .home-entries { grid-template-columns: 1fr; } }
+.to-finish ul { list-style: none; margin: 8px 0 10px; padding: 0; }
+.to-finish li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .07); cursor: pointer; }
+.tf-main { flex: 1; min-width: 0; }
+.tf-main .item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-steps { display: flex; gap: 3px; margin: 7px 0 5px; }
+.tf-steps span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); }
+.tf-steps span.done { background: rgba(248, 249, 250, .45); }
+.tf-steps span.cur { background: #e08a52; }
+.tf-pin { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .12); background: transparent; color: rgba(248, 249, 250, .45); display: grid; place-items: center; cursor: pointer; }
+.tf-pin.on { color: #e08a52; border-color: rgba(224, 138, 82, .6); background: rgba(224, 138, 82, .12); }
+.create-mode { margin: 8px 0 4px; display: inline-flex; }
+.create-mode a { color: inherit; }
+@media (max-width: 520px) {
+  .entry:not(.create) { flex-direction: row; align-items: center; gap: 10px; padding: 12px 16px; }
+  .entry:not(.create) b { margin: 0; }
+  .entry:not(.create) small { margin-left: auto; }
+}
+/* À finir : signalétique des couleurs, version douce */
+.to-finish li { position: relative; padding-left: 12px; }
+.to-finish li::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: color-mix(in srgb, var(--c) 70%, transparent); }
+.tf-tag { flex: none; font-size: .72rem; white-space: nowrap; padding: 2px 8px; border-radius: 999px; color: color-mix(in srgb, var(--c) 80%, #f8f9fa); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }
+.tf-steps span.cur { background: color-mix(in srgb, var(--c) 80%, transparent); }

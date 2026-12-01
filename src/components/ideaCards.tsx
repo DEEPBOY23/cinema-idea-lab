@@ -150,6 +150,13 @@ export function IdeaBoard({ list, all, formats, sources }: { list: Idea[]; all: 
   );
 }
 
+/** Couleur et libellé d'état d'une idée (même signalétique que les cartes de la Bibliothèque). */
+export function ideaTone(i: Idea, pct: number): { color: string; label: string } {
+  const st = ideaStage(i);
+  const label = st === 'ready' ? 'À filmer' : st === 'filmed' ? 'Filmée' : i.importance ? IMPORTANCE[i.importance] : i.paused ? 'Gardée pour plus tard' : BAND_LABEL[bandOf(pct)];
+  return { color: colorOf(i, pct), label };
+}
+
 function colorOf(i: Idea, pct: number) {
   const st = ideaStage(i);
   if (st !== 'cloud') return COLORS[st];

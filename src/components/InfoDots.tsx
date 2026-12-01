@@ -14,7 +14,7 @@ interface Info { page: string; sel: string; has?: string; up?: number; t: string
 const NAV = '.nav a, .nav-item, .tabbar a, .tabbar button, .more-grouped a';
 export const INFOS: Info[] = [
   // ---- Partout : navigation et barre du haut
-  { page: '*', sel: NAV, has: 'Accueil', t: 'Accueil', d: 'Le tableau de bord : capturer vite une idée, savoir quoi faire aujourd’hui, voir ton objectif de la semaine et reprendre une lecture.' },
+  { page: '*', sel: NAV, has: 'Accueil', t: 'Accueil', d: 'Le point d’entrée : Créer, Mes idées, et les idées à finir (épinglées puis les plus avancées).' },
   { page: '*', sel: NAV, has: 'Créer', t: 'Créer', d: 'Une phrase, une intuition ou un bout de script → l’assistant en tire plusieurs idées de vidéos. Tu gardes celles qui te plaisent : elles partent dans la Bibliothèque.' },
   { page: '*', sel: NAV, has: 'Idées', t: 'Idées', d: 'La Bibliothèque : toutes tes idées, rangées par étape (dans les nuages → à filmer → filmées).' },
   { page: '*', sel: NAV, has: 'Bibliothèque', t: 'Bibliothèque', d: 'Toutes tes idées, rangées par étape (dans les nuages → à filmer → filmées). C’est l’onglet « Idées » sur téléphone.' },
@@ -40,16 +40,20 @@ export const INFOS: Info[] = [
   { page: '*', sel: '.tour-help', t: 'Aide de l’écran', d: 'Relance l’explication pas à pas de l’écran où tu te trouves.' },
 
   // ---- Accueil
-  { page: '', sel: '.card', has: 'Enregistrer', t: 'Capture rapide', d: 'Écris (ou dicte au micro) ce que tu remarques pendant un film. « Enregistrer » crée l’idée, et l’assistant propose aussitôt le format qui lui va.' },
-  { page: '', sel: 'a, button', has: 'Une phrase → plusieurs idées', t: 'Vers Créer', d: 'Raccourci vers Créer : une phrase devient plusieurs idées de vidéos.' },
-  { page: '', sel: 'h3', has: 'Quoi faire', t: 'Quoi faire aujourd’hui ?', d: 'Choisis le temps que tu as : l’app propose les actions qui rapprochent le plus une idée de la publication.' },
-  { page: '', sel: '.seg', t: 'Ton temps disponible', d: '15 minutes, une heure, une demi-journée… Les suggestions s’adaptent au temps choisi.' },
+  { page: '', sel: '.entry-main', t: 'Créer', d: 'Le point de départ de l’app : une phrase, une intuition ou un bout de script, et l’assistant en tire des idées de vidéos avec leurs angles.', l: 'Les idées que tu gardes arrivent dans « Mes idées ».' },
+  { page: '', sel: '.entry-actions .btn', has: 'Une phrase', t: 'Une phrase', d: 'Tu as une idée en tête : écris-la, l’assistant propose plusieurs idées et angles.' },
+  { page: '', sel: '.entry-actions .btn', has: 'Plusieurs', t: 'Plusieurs à la fois', d: 'Grosse session : colle toutes tes notes d’un coup dans le Bac à idées, l’assistant les découpe et les trie.', l: 'Chaque idée retenue rejoint « Mes idées ».' },
+  { page: '', sel: '.entry', has: 'Mes idées', t: 'Mes idées', d: 'Toutes tes idées, rangées par étape (la Bibliothèque). C’est là que tu reprends ce que tu as commencé.' },
+  { page: '', sel: '.to-finish h3', up: 1, t: 'À finir', d: 'Tes idées en cours, pour reprendre là où tu t’es arrêté : d’abord celles que tu as épinglées, puis les plus avancées. Chaque ligne dit l’étape où tu t’es arrêté et ce qui vient ensuite.', l: 'Un tap ouvre la fiche. Les pourcentages sont ceux des cartes de « Mes idées ».' },
+  { page: '', sel: '.tf-pin', t: 'Épingler', d: 'Mets une idée en priorité, même si elle est moins avancée : elle passe en tête de « À finir ».', l: 'C’est la même épingle que dans le menu de l’appui long sur une carte.' },
+  { page: '', sel: '.tf-steps', t: 'Les 6 étapes', d: 'Idée → Documentation → Angle → Structure → Script → À filmer. En gris ce qui est fait, en cuivre l’étape en cours.' },
+  { page: '', sel: '.card', has: 'Noter vite', t: 'Noter vite', d: 'Une observation en deux secondes, sans passer par Créer. « Enregistrer et développer » ouvre directement sa fiche.' },
   { page: '', sel: 'h2', has: 'Cette semaine', t: 'Objectif de la semaine', d: 'Tes publications prévues (longues et courtes). La barre se remplit toute seule quand une idée est filmée ou publiée.' },
-  { page: '', sel: 'h2', up: 1, has: 'Idées à développer', t: 'Idées à développer', d: 'Les idées les plus proches d’être prêtes. Touche-en une pour ouvrir sa fiche.' },
-  { page: '', sel: 'h2', up: 1, has: 'Recherches en cours', t: 'Recherches en cours', d: 'Les idées dont la documentation n’est pas finie, pour reprendre là où tu t’es arrêté.' },
   { page: '', sel: 'h2', up: 1, has: 'Reprendre une lecture', t: 'Reprendre une lecture', d: 'Les sources commencées (articles, livres, vidéos) pour continuer ta lecture.' },
 
   // ---- Créer
+  { page: 'creer', sel: '.create-mode', t: 'Une phrase ou plusieurs', d: 'Une phrase : l’assistant en tire des idées. Plusieurs à la fois : passe au Bac à idées pour tout verser d’un coup.' },
+  { page: 'bac', sel: '.create-mode', t: 'Une phrase ou plusieurs', d: 'Tu es dans le mode « plusieurs à la fois ». « Une phrase » revient à Créer.' },
   { page: 'creer', sel: 'textarea, .seed-folded', t: 'Ta phrase de départ', d: 'Une observation, une intuition, un bout de script. Plus c’est précis, plus les idées proposées sont justes.' },
   { page: 'creer', sel: '.chip', t: 'Options', d: 'Oriente la génération : nombre d’idées, format, ton. Facultatif.' },
   { page: 'creer', sel: '.btn', has: 'Générer', t: 'Générer des idées', d: 'L’assistant propose plusieurs idées de vidéos à partir de ta phrase. Sans clé IA dans la visite, la réponse est simulée.' },
@@ -121,7 +125,6 @@ export const INFOS: Info[] = [
   { page: 'settings', sel: 'h3', has: 'Gemini', t: 'Clé Gemini', d: 'Gratuite. Colle-la ici pour que l’assistant réponde pour de vrai dans toute la visite. Elle reste sur cet appareil, dans la visite seulement.' },
   { page: 'settings', sel: 'h3', has: 'Sauvegardes', t: 'Sauvegardes', d: 'Copies automatiques locales, et restauration d’un fichier exporté.' },
   // ---- Compléments : tout ce qui restait sans explication
-  { page: '', sel: 'button', has: 'Demander à l’assistant', t: 'Demander à l’assistant', d: 'L’IA regarde toutes tes idées et propose quoi faire en priorité avec le temps choisi.', l: 'Se base sur l’avancement des fiches, le Planning et ton objectif de la semaine.' },
   { page: '', sel: 'a', has: 'Planning →', t: 'Vers le Planning', d: 'Ouvre le Planning pour placer tes idées sur les semaines.', l: 'L’objectif affiché ici se règle dans Planning → « Modifier les objectifs ».' },
   { page: '', sel: '.list a', t: 'Une lecture en cours', d: 'Touche pour reprendre cette lecture dans la Documentation.', l: 'Les notes que tu y prends nourrissent la fiche de l’idée liée.' },
   { page: 'ideas', sel: 'input', t: 'Rechercher une idée', d: 'Filtre les cartes en direct par mot du titre, de l’œuvre ou du format.' },

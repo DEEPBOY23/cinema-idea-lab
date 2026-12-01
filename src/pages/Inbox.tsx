@@ -56,7 +56,7 @@ export default function Inbox() {
   return (
     <div>
       <div className="page-head">
-        <div><h1>Bac à idées</h1><p className="muted small">Verse tout en vrac : idées, bouts de script, notes. {provider === 'none' ? 'Sans IA, l’app sépare par paragraphes et estime avec des règles simples.' : `${providerLabel(provider)} sépare chaque idée, la rattache à tes formats et estime le temps de réalisation.`}</p></div>
+        <div><h1>Bac à idées</h1><div className="seg create-mode"><button className={''} onClick={() => { location.hash = "/creer"; }}>Une phrase</button><button className={'on'} onClick={() => { location.hash = "/bac"; }}>Plusieurs à la fois</button></div><p className="muted small">Verse tout en vrac : idées, bouts de script, notes. {provider === 'none' ? 'Sans IA, l’app sépare par paragraphes et estime avec des règles simples.' : `${providerLabel(provider)} sépare chaque idée, la rattache à tes formats et estime le temps de réalisation.`}</p></div>
       </div>
 
       <div className="card">

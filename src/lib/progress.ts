@@ -44,3 +44,31 @@ export function groupFamilies<T extends Idea>(list: T[], auto: Map<string, { n: 
   }
   return list.filter((i) => !placed.has(i.id)).map((head) => ({ head, children: kids.get(head.id) ?? [] }));
 }
+
+/** Temps indicatif (minutes) de chaque élément de l'avancement, dans l'ordre du processus. */
+const STEP_MIN: Record<string, number> = { observation: 5, format: 5, 'œuvre': 5, sources: 30, 'recherche estimée': 5, angle: 20, hook: 10, structure: 40, script: 60, 'script relu': 30 };
+const STEP_LABEL: Record<string, string> = { observation: 'préciser l’observation', format: 'choisir le format', 'œuvre': 'relier l’œuvre', sources: 'trouver et lire des sources', 'recherche estimée': 'estimer la recherche', angle: 'choisir l’angle', hook: 'écrire le hook', structure: 'poser la structure', script: 'écrire le script', 'script relu': 'relire le script' };
+const ORDER = Object.keys(STEP_MIN);
+export interface Resume { from: number; to: number; steps: string[]; shoot: boolean; minutes: number }
+/** Reprise d'une idée : où elle en est (from) et jusqu'où elle peut aller avec le temps donné (to). */
+export function resumePlan(i: Idea, sources: Source[], budget: number): Resume {
+  const p = ideaProgress(i, sources);
+  if (p.pct >= 100) return { from: 100, to: 100, steps: budget >= 180 ? ['tourner'] : [], shoot: budget >= 180, minutes: budget >= 180 ? 180 : 0 };
+  const todo = ORDER.filter((k) => p.todo.includes(k));
+  const total = ORDER.length;
+  let left = budget, n = 0; const steps: string[] = [];
+  for (const k of todo) { if (STEP_MIN[k] > left) break; left -= STEP_MIN[k]; n++; steps.push(STEP_LABEL[k]); }
+  const shoot = n === todo.length && left >= 150;
+  if (shoot) { steps.push('tourner'); left -= 150; }
+  return { from: p.pct, to: Math.round(((p.done.length + n) / total) * 100), steps, shoot, minutes: budget - left };
+}
+
+export const STAGES = ['Idée', 'Documentation', 'Angle', 'Structure', 'Script', 'À filmer'];
+/** Étape (0-5) où l'idée s'est arrêtée. */
+export function stageOf(i: Idea): number {
+  if (i.finalizedAt) return 5;
+  return ({ idea: 0, documentation: 1, angle: 2, structure: 3, script: 4, production: 5, done: 5, published: 5 } as Record<string, number>)[i.status] ?? 0;
+}
+/** Prochaine chose à faire, d'après l'étape atteinte. */
+const NEXT = ['trouver des sources', 'choisir l’angle', 'poser la structure', 'écrire le script', 'relire et finaliser', 'tourner'];
+export function nextStep(i: Idea): string { return NEXT[stageOf(i)]; }
