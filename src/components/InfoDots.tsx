@@ -216,11 +216,15 @@ const LINKS: Record<string, string> = {
 };
 
 const KEY = 'cil.infodots';
-const visible = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+// Éléments à l'écran ou proches (une hauteur d'écran autour) : les pastilles sont déjà là quand on fait défiler.
+const visible = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > -window.innerHeight && r.top < window.innerHeight * 2 && r.right > 0 && r.left < window.innerWidth;
+/** Élément dans une barre fixe (haut, bas, menu Plus, bandeau) : sa pastille reste fixe à l'écran. */
+const inFixed = (el: Element) => { for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+type Dot = { i: number; x: number; y: number; f: boolean };
 
 export function InfoDots() {
   const [on, setOn] = useState(() => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } });
-  const [dots, setDots] = useState<{ i: number; x: number; y: number }[]>([]);
+  const [dots, setDots] = useState<Dot[]>([]);
   const [open, setOpen] = useState<{ i: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -237,7 +241,7 @@ export function InfoDots() {
       raf = requestAnimationFrame(() => {
         if (document.querySelector('.tour-bubble:not(.info-bubble), .modal, .palette')) { setDots([]); return; }
         const here = pageOf(location.hash);
-        const out: { i: number; x: number; y: number }[] = [];
+        const out: Dot[] = [];
         const used = new Set<Element>();
         const sheet = document.querySelector('.more-sheet'); // menu « Plus » ouvert : seulement ses éléments
         INFOS.forEach((info, i) => {
@@ -247,9 +251,11 @@ export function InfoDots() {
           for (let n = 0; n < (info.up ?? 0) && el.parentElement; n++) el = el.parentElement;
           used.add(el);
           const r = el.getBoundingClientRect();
-          const x = Math.min(Math.max(r.right - 9, 10), window.innerWidth - 12), y = Math.max(r.top + 3, 8);
-          if (out.some((d) => Math.abs(d.x - x) < 18 && Math.abs(d.y - y) < 18)) return;
-          out.push({ i, x, y });
+          const f = inFixed(el);
+          // Hors barres fixes : coordonnées de la page, la pastille défile avec le contenu (pas de décalage au glisser).
+          const x = Math.min(Math.max(r.right - 9, 10), window.innerWidth - 12) + (f ? 0 : window.scrollX), y = (f ? Math.max(r.top + 3, 8) : r.top + 3 + window.scrollY);
+          if (out.some((d) => d.f === f && Math.abs(d.x - x) < 18 && Math.abs(d.y - y) < 18)) return;
+          out.push({ i, x, y, f });
         });
         setDots(out);
       });
@@ -262,7 +268,7 @@ export function InfoDots() {
     return () => { clearInterval(iv); cancelAnimationFrame(raf); window.removeEventListener('scroll', measure, true); window.removeEventListener('resize', measure); window.removeEventListener('hashchange', measure); };
   }, [on]);
 
-  useEffect(() => { const c = () => setOpen(null); window.addEventListener('hashchange', c); return () => window.removeEventListener('hashchange', c); }, []);
+  useEffect(() => { const c = () => setOpen(null); window.addEventListener('hashchange', c); window.addEventListener('scroll', c, { passive: true }); return () => { window.removeEventListener('hashchange', c); window.removeEventListener('scroll', c); }; }, []);
 
   if (!IS_DEMO || !on) return null;
   const vw = window.innerWidth, vh = window.innerHeight, W = Math.min(320, vw - 32);
@@ -274,9 +280,9 @@ export function InfoDots() {
   return createPortal(
     <>
       {dots.map((d) => (
-        <button key={d.i} className={`info-dot${open?.i === d.i ? ' on' : ''}`} style={{ left: d.x - 9, top: d.y - 9 }}
+        <button key={d.i} className={`info-dot${open?.i === d.i ? ' on' : ''}`} style={{ left: d.x - 9, top: d.y - 9, position: d.f ? 'fixed' : 'absolute' }}
           aria-label={`Explication : ${INFOS[d.i].t}`}
-          onClick={(e) => { e.stopPropagation(); setOpen(open?.i === d.i ? null : d); }}>i</button>
+          onClick={(e) => { e.stopPropagation(); const b = e.currentTarget.getBoundingClientRect(); setOpen(open?.i === d.i ? null : { i: d.i, x: b.left + 9, y: b.top + 9 }); }}>i</button>
       ))}
       {info && (
         <>
