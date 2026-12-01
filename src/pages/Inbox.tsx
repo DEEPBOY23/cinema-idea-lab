@@ -114,7 +114,7 @@ function InboxCard({ it, rank, memory, onConvert, onConvertStay }: { it: InboxIt
       </div>
       <div className="row wrap" style={{ margin: '8px 0 0', gap: 10, alignItems: 'baseline' }}>
         <b style={{ fontSize: '1.25rem' }}>{e ? `≈ ${e.totalHours} h` : 'non estimé'}</b>
-        {e && <span className="tiny muted">documentation {e.docHours} h · tournage {e.shootHours} h · montage {e.editHours} h</span>}
+        {e && <span className="tiny muted">documentation {e.docHours} h · écriture {e.writeHours ?? 1.5} h · tournage {e.shootHours} h · montage {e.editHours} h</span>}
       </div>
       {it.summary && <p className="small" style={{ margin: '6px 0 0' }}>{it.summary}</p>}
       {e && <p className="small muted" style={{ margin: '6px 0' }}>Recherche {LEVEL[e.level]} — {e.why}</p>}
@@ -145,7 +145,7 @@ function ExistingRanking() {
   const active = memory.ideas.filter((i) => statusRank(i.status) < statusRank('done') && !i.paused);
   const hoursOf = (i: Idea) => {
     const r = i.research;
-    if (r && (r.docHours || r.shootHours || r.editHours)) return (r.docHours || 0) + (r.shootHours || 0) + (r.editHours || 0);
+    if (r && (r.docHours || r.writeHours || r.shootHours || r.editHours)) return (r.docHours || 0) + (r.writeHours ?? 1.5) + (r.shootHours || 0) + (r.editHours || 0);
     return i.suggestions?.estimate?.totalHours;
   };
   // Une idée déjà avancée demande moins de temps restant : on retire la part déjà faite (indicatif).

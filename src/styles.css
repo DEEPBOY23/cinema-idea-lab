@@ -1088,3 +1088,5 @@ select { max-width: 100%; }
 .more-grouped .more-settings { margin-top: 6px; border-top: 0; border-radius: 16px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .06); }
 body:has(.more-sheet) .demo-banner { display: none; }
 .info-link { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .84rem !important; color: #f1c7a8 !important; }
+.grid.four { grid-template-columns: 1fr 1fr; }
+@media (min-width: 680px) { .grid.four { grid-template-columns: repeat(4, 1fr); } }

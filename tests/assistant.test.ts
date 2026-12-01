@@ -16,7 +16,7 @@ describe('bac à idées sans IA', () => {
     const s = localSuggest('La palette rouge et la couleur corail suivent le personnage', BUILTIN_FORMATS);
     expect(s.formats[0].formatId).toBe('fmt-color-stories');
     expect(s.source).toBe('local');
-    expect(s.estimate!.totalHours).toBe(s.estimate!.docHours + s.estimate!.shootHours + s.estimate!.editHours);
+    expect(s.estimate!.totalHours).toBe(s.estimate!.docHours + (s.estimate!.writeHours ?? 0) + s.estimate!.shootHours + s.estimate!.editHours);
     const exp = localSuggest('Je compare un objectif 24 mm vs 85 mm en test', BUILTIN_FORMATS);
     expect(exp.formats.map((f) => f.formatId)).toContain('fmt-experiments');
     expect(localSuggest('blabla', BUILTIN_FORMATS).formats).toHaveLength(0);

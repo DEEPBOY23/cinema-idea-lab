@@ -40,7 +40,7 @@ export default function Recap({ id }: { id: string }) {
             <h1 style={{ margin: '8px 0 4px' }}>{idea.title}</h1>
             <p className="small muted" style={{ margin: 0 }}>{[fmt && `${fmt.name} (${fmt.minSec}–${fmt.maxSec} sec)`, iWorks.map((w) => `${w.title}${w.year ? ` (${w.year})` : ''}`).join(', ')].filter(Boolean).join(' · ')}</p>
           </div>
-          <div><b style={{ fontSize: '1.3rem' }}>≈ {e.total} h</b><div className="tiny muted">doc {e.doc} h · tournage {e.shoot} h · montage {e.edit} h</div></div>
+          <div><b style={{ fontSize: '1.3rem' }}>≈ {e.total} h</b><div className="tiny muted">doc {e.doc} h · écriture {e.write} h · tournage {e.shoot} h · montage {e.edit} h</div></div>
         </div>
 
         {idea.hook && <RecapBlock title="Hook"><p className="recap-hook">« {idea.hook} »</p></RecapBlock>}

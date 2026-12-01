@@ -31,7 +31,7 @@ export async function applyFormat(idea: Idea, formatId: string, formats: Format[
     formatId,
     angle: idea.angle || angle || '',
     structure: idea.structure.length || !st ? idea.structure : st.beats.map((b) => ({ id: uid(), label: b.label, seconds: b.seconds, content: '' })),
-    research: idea.research ?? (est ? { level: est.level, justification: est.why, sourcesNeeded: '', missing: '', docHours: est.docHours, shootHours: est.shootHours, editHours: est.editHours } : undefined),
+    research: idea.research ?? (est ? { level: est.level, justification: est.why, sourcesNeeded: '', missing: '', docHours: est.docHours, writeHours: est.writeHours, shootHours: est.shootHours, editHours: est.editHours } : undefined),
   });
   await addJournal(`Format choisi : ${f?.name ?? formatId}${angle ? ` — angle proposé : ${angle}` : ''}`, idea.id);
 }
@@ -86,7 +86,7 @@ export function FormatSuggestionsPanel({ idea }: { idea: Idea }) {
       })}
       {s?.estimate && (
         <p className="small" style={{ marginTop: 10 }}>
-          <b>Effort estimé : ≈ {s.estimate.totalHours} h</b> <span className="muted">(documentation {s.estimate.docHours} h · tournage {s.estimate.shootHours} h · montage {s.estimate.editHours} h)</span><br />
+          <b>Effort estimé : ≈ {s.estimate.totalHours} h</b> <span className="muted">(documentation {s.estimate.docHours} h · écriture {s.estimate.writeHours ?? 1.5} h · tournage {s.estimate.shootHours} h · montage {s.estimate.editHours} h)</span><br />
           <span className="muted">{s.estimate.why}</span>
         </p>
       )}

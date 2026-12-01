@@ -39,7 +39,7 @@ export function memoryBlock(m: Memory): string {
 
 const RULES = `Règles : tutoie l'utilisateur ; n'invente aucun fait, citation ou intention d'auteur ; si une œuvre est inconnue ou l'idée trop vague, dis-le dans "reason" et baisse la pertinence. Pas de script. Français.`;
 
-const SUGGEST_SCHEMA = `{"formats":[{"formatId":"<id exact de la liste>","fit":"high|conditional|low","reason":"pourquoi, 1-2 phrases","angle":"angle proposé pour ce format, 1 phrase","structureName":"nom exact d'une structure du format ou vide"}],"estimate":{"level":"light|moderate|deep","docHours":0,"shootHours":0,"editHours":0,"why":"ce qui rend la vidéo rapide ou longue à faire"}}`;
+const SUGGEST_SCHEMA = `{"formats":[{"formatId":"<id exact de la liste>","fit":"high|conditional|low","reason":"pourquoi, 1-2 phrases","angle":"angle proposé pour ce format, 1 phrase","structureName":"nom exact d'une structure du format ou vide"}],"estimate":{"level":"light|moderate|deep","docHours":0,"writeHours":0,"shootHours":0,"editHours":0,"why":"ce qui rend la vidéo rapide ou longue à faire"}}`;
 
 /** Rattache une idée (ou un script) à un ou plusieurs formats. */
 export async function suggestFormats(text: string, m: Memory, signal?: AbortSignal): Promise<Suggestions> {
@@ -77,9 +77,9 @@ function sanitize(d: { formats?: FormatSuggestion[]; estimate?: Partial<Estimate
   const n = (v: unknown) => (typeof v === 'number' && isFinite(v) && v >= 0 ? Math.round(v * 2) / 2 : 0);
   const estimate = e ? {
     level: (['light', 'moderate', 'deep'].includes(e.level as string) ? e.level : 'moderate') as Estimate['level'],
-    docHours: n(e.docHours), shootHours: n(e.shootHours), editHours: n(e.editHours), why: e.why ?? '', totalHours: 0,
+    docHours: n(e.docHours), writeHours: e.writeHours == null ? 1.5 : n(e.writeHours), shootHours: n(e.shootHours), editHours: n(e.editHours), why: e.why ?? '', totalHours: 0,
   } : undefined;
-  if (estimate) estimate.totalHours = estimate.docHours + estimate.shootHours + estimate.editHours;
+  if (estimate) estimate.totalHours = estimate.docHours + estimate.writeHours + estimate.shootHours + estimate.editHours;
   return { formats: fs, estimate };
 }
 
@@ -109,9 +109,10 @@ export function localSuggest(text: string, formats: Format[]): Suggestions {
   const doc = deep ? 4 : /modérée/i.test(top?.docLoad ?? '') ? 2 : 1;
   const shoot = /élevée/i.test(top?.avLoad ?? '') ? 3 : 1;
   const edit = Math.max(1, Math.round(((top?.maxSec ?? 45) / 30) * 2) / 2);
+  const write = Math.max(1, Math.round(((top?.maxSec ?? 45) / 45 + (deep ? 1 : 0)) * 2) / 2); // angle + structure + script
   return {
     formats: hits.map((h, i) => ({ formatId: h.f.id, fit: i === 0 && h.n > 1 ? 'high' : 'conditional', reason: 'Mots-clés correspondant au format (suggestion simple, sans IA).', angle: '' })),
-    estimate: { level: deep ? 'deep' : doc > 1 ? 'moderate' : 'light', docHours: doc, shootHours: shoot, editHours: edit, totalHours: doc + shoot + edit, why: `Estimation sans IA : charge indicative du format${many ? ', plusieurs œuvres citées' : ''}, ${words} mots.` },
+    estimate: { level: deep ? 'deep' : doc > 1 ? 'moderate' : 'light', docHours: doc, writeHours: write, shootHours: shoot, editHours: edit, totalHours: doc + write + shoot + edit, why: `Estimation sans IA : charge indicative du format${many ? ', plusieurs œuvres citées' : ''}, ${words} mots.` },
     source: 'local', at: Date.now(),
   };
 }

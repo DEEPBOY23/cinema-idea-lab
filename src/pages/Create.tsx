@@ -146,7 +146,7 @@ function GenCard({ g, seed, onChange, onKept, memory }: { g: GeneratedIdea; seed
           <h3 style={{ margin: 0 }}>{g.title}</h3>
           {g.summary && <p className="small muted" style={{ margin: '4px 0 0' }}>{g.summary}</p>}
         </div>
-        {e && <div style={{ flex: '0 1 auto' }}><b style={{ fontSize: '1.2rem' }}>≈ {e.totalHours} h</b><div className="tiny muted">{LEVEL[e.level] ?? ''} · doc {e.docHours} h · tournage {e.shootHours} h · montage {e.editHours} h</div></div>}
+        {e && <div style={{ flex: '0 1 auto' }}><b style={{ fontSize: '1.2rem' }}>≈ {e.totalHours} h</b><div className="tiny muted">{LEVEL[e.level] ?? ''} · doc {e.docHours} h · écriture {e.writeHours ?? 1.5} h · tournage {e.shootHours} h · montage {e.editHours} h</div></div>}
       </div>
 
       {g.formats.length > 0 && (

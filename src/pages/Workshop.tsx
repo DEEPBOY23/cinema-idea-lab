@@ -135,9 +135,9 @@ function IdeaSide({ idea, onGo }: { idea: Idea; onGo: (m: WorkshopMode) => void 
   const top = idea.suggestions?.formats[0];
   const fmt = formats.find((f) => f.id === (idea.formatId ?? top?.formatId));
   const fit = top && top.formatId === fmt?.id ? top.fit : undefined;
-  const est = idea.research && (idea.research.docHours || idea.research.shootHours || idea.research.editHours)
-    ? { doc: idea.research.docHours || 0, shoot: idea.research.shootHours || 0, edit: idea.research.editHours || 0 }
-    : idea.suggestions?.estimate ? { doc: idea.suggestions.estimate.docHours, shoot: idea.suggestions.estimate.shootHours, edit: idea.suggestions.estimate.editHours } : undefined;
+  const est = idea.research && (idea.research.docHours || idea.research.writeHours || idea.research.shootHours || idea.research.editHours)
+    ? { doc: idea.research.docHours || 0, write: idea.research.writeHours ?? 1.5, shoot: idea.research.shootHours || 0, edit: idea.research.editHours || 0 }
+    : idea.suggestions?.estimate ? { doc: idea.suggestions.estimate.docHours, write: idea.suggestions.estimate.writeHours ?? 1.5, shoot: idea.suggestions.estimate.shootHours, edit: idea.suggestions.estimate.editHours } : undefined;
   const steps: { label: string; ok: boolean; go: () => void }[] = [
     { label: 'Formuler 2–3 angles différents', ok: idea.angles.length >= 2, go: () => onGo('development') },
     { label: 'Rassembler les sources clés', ok: sources.length >= 2, go: () => { location.hash = `#/docs?idea=${idea.id}&tab=search`; } },
@@ -161,9 +161,10 @@ function IdeaSide({ idea, onGo }: { idea: Idea; onGo: (m: WorkshopMode) => void 
         <h3 className="row"><Zap size={20} strokeWidth={1.6} />Estimation</h3>
         {est ? (
           <div className="row" style={{ alignItems: 'center', gap: 18 }}>
-            <div><div className="big-num">≈ {Math.round((est.doc + est.shoot + est.edit) * 2) / 2} h</div><div className="small muted" style={{ marginTop: 6 }}>Total estimé</div></div>
+            <div><div className="big-num">≈ {Math.round((est.doc + est.write + est.shoot + est.edit) * 2) / 2} h</div><div className="small muted" style={{ marginTop: 6 }}>Total estimé</div></div>
             <div className="legend" style={{ flex: 1, borderLeft: '1px solid var(--line)', paddingLeft: 16 }}>
               <div><i style={{ background: 'var(--teal-hi)' }} /><span>Documentation</span><span>{est.doc} h</span></div>
+              <div><i style={{ background: 'var(--st-plus-tard, #a487d6)' }} /><span>Écriture</span><span>{est.write} h</span></div>
               <div><i style={{ background: 'var(--pearl)' }} /><span>Tournage</span><span>{est.shoot} h</span></div>
               <div><i style={{ background: 'var(--copper-hi)' }} /><span>Montage</span><span>{est.edit} h</span></div>
             </div>

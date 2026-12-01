@@ -24,7 +24,7 @@ export interface GeneratedIdea {
 }
 
 const RULES = `Règles : tutoie l'utilisateur ; n'invente aucun fait, citation ou intention d'auteur ; ce qui n'est pas sûr est formulé comme une hypothèse à vérifier ; reste concret et visuel (plans, couleurs, cadre, lumière, mouvement) ; phrases courtes, ton oral de vidéo courte ; français.`;
-const SCHEMA = `{"ideas":[{"title":"titre court de l'idée","summary":"l'idée en une phrase","angles":["angle 1","angle 2","angle 3"],"formats":[{"formatId":"id exact","fit":"high|conditional|low","reason":"pourquoi"}],"estimate":{"level":"light|moderate|deep","docHours":1,"shootHours":1,"editHours":1,"why":"ce qui rend rapide ou long"},"structure":{"hook":"la première phrase du post","intro":"le contexte en 1-2 phrases","angles":["point fort 1","point fort 2"],"contradiction":"le contre-argument, la nuance ou la limite","conclusion":"la chute, ou un complément qui ouvre"},"searches":["recherche à faire pour se documenter"]}]}`;
+const SCHEMA = `{"ideas":[{"title":"titre court de l'idée","summary":"l'idée en une phrase","angles":["angle 1","angle 2","angle 3"],"formats":[{"formatId":"id exact","fit":"high|conditional|low","reason":"pourquoi"}],"estimate":{"level":"light|moderate|deep","docHours":1,"writeHours":1,"shootHours":1,"editHours":1,"why":"ce qui rend rapide ou long"},"structure":{"hook":"la première phrase du post","intro":"le contexte en 1-2 phrases","angles":["point fort 1","point fort 2"],"contradiction":"le contre-argument, la nuance ou la limite","conclusion":"la chute, ou un complément qui ouvre"},"searches":["recherche à faire pour se documenter"]}]}`;
 
 const fmtList = (formats: Format[]) => formats.map((f) => `- "${f.id}" ${f.name} (${f.minSec}–${f.maxSec} s) : ${f.promise}`).join('\n');
 
@@ -45,7 +45,7 @@ export async function generateFromSeed(seed: string, m: Memory, signal?: AbortSi
     title: String(d.title).slice(0, 90), summary: d.summary ?? '',
     angles: (d.angles ?? []).filter(Boolean).slice(0, 4),
     formats: (d.formats ?? []).filter((f) => ids.has(f.formatId)).slice(0, 3).map((f) => ({ ...f, fit: (['high', 'conditional', 'low'].includes(f.fit) ? f.fit : 'conditional') as FormatSuggestion['fit'], angle: f.angle ?? '' })),
-    estimate: d.estimate ? { ...d.estimate, totalHours: (d.estimate.docHours || 0) + (d.estimate.shootHours || 0) + (d.estimate.editHours || 0) } : undefined,
+    estimate: d.estimate ? { ...d.estimate, totalHours: (d.estimate.docHours || 0) + (d.estimate.writeHours ?? 1.5) + (d.estimate.shootHours || 0) + (d.estimate.editHours || 0) } : undefined,
     structure: normStructure(d.structure),
     searches: (d.searches ?? []).filter(Boolean).slice(0, 4),
   }));
@@ -125,7 +125,7 @@ export function generatedToIdea(g: GeneratedIdea, chosenAngles: number[], seed: 
     angles: g.angles.map((a, i) => ({ id: uid(), text: a, chosen: chosenAngles.includes(i), origin: 'ia' as const })),
     structure: structureToBeats({ ...g.structure, angles: g.structure.angles.length ? g.structure.angles : chosen }, fmt),
     suggestions,
-    research: g.estimate ? { level: g.estimate.level, justification: g.estimate.why, sourcesNeeded: g.searches.join(' · '), missing: '', docHours: g.estimate.docHours, shootHours: g.estimate.shootHours, editHours: g.estimate.editHours } : undefined,
+    research: g.estimate ? { level: g.estimate.level, justification: g.estimate.why, sourcesNeeded: g.searches.join(' · '), missing: '', docHours: g.estimate.docHours, writeHours: g.estimate.writeHours, shootHours: g.estimate.shootHours, editHours: g.estimate.editHours } : undefined,
     missingInfo: g.searches.length ? g.searches.map((s) => `- À chercher : ${s}`).join('\n') : '',
     status: chosen.length ? 'angle' : 'idea',
   };

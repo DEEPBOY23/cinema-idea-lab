@@ -12,10 +12,10 @@ export interface TodayAction { ideaId?: string; sourceId?: string; action: strin
 const remainingHours = (i: Idea) => {
   const r = i.research ?? i.suggestions?.estimate;
   if (!r) return undefined;
-  const doc = r.docHours || 0, shoot = r.shootHours || 0, edit = r.editHours || 0;
+  const doc = r.docHours || 0, write = r.writeHours ?? 1.5, shoot = r.shootHours || 0, edit = r.editHours || 0;
   if (statusRank(i.status) >= statusRank('production')) return edit || undefined;
   if (statusRank(i.status) >= statusRank('structure')) return shoot + edit || undefined;
-  return doc + shoot + edit || undefined;
+  return doc + write + shoot + edit || undefined;
 };
 
 export function localToday(minutes: number, ideas: Idea[], sources: Source[], formats: Format[], settings: Settings, events: IdeaEvent[]): TodayAction[] {

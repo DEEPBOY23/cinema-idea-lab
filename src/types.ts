@@ -24,6 +24,7 @@ export interface ResearchLevel {
   sourcesNeeded: string;
   missing: string;
   docHours: number; // temps documentaire estimé (ajustable)
+  writeHours?: number; // écriture : penser l'angle, la structure, le script
   shootHours?: number;
   editHours?: number;
 }
@@ -177,7 +178,7 @@ export interface FormatSuggestion {
   formatId: string; fit: Fit; reason: string; angle: string; structureName?: string;
 }
 export interface Estimate {
-  level: ResearchLevelId; docHours: number; shootHours: number; editHours: number; totalHours: number; why: string;
+  level: ResearchLevelId; docHours: number; writeHours?: number; shootHours: number; editHours: number; totalHours: number; why: string;
 }
 export interface Suggestions {
   formats: FormatSuggestion[]; estimate?: Estimate; source: 'ia' | 'local'; model?: string; at: number;

@@ -287,8 +287,9 @@ function ResearchPanel({ idea, docLoad }: { idea: Idea; docLoad?: string }) {
         <ResearchText label="Informations manquantes" value={r.missing} onSave={(v) => set({ missing: v })} />
         <div>
           <span className="field-label">Estimations (heures, ajustables)</span>
-          <div className="grid three">
+          <div className="grid four">
             <label className="small muted">Documentation<input type="number" min={0} step={0.5} value={r.docHours} onChange={(e) => set({ docHours: Number(e.target.value) })} /></label>
+            <label className="small muted">Écriture<input type="number" min={0} step={0.5} value={r.writeHours ?? ''} onChange={(e) => set({ writeHours: e.target.value === '' ? undefined : Number(e.target.value) })} /></label>
             <label className="small muted">Tournage<input type="number" min={0} step={0.5} value={r.shootHours ?? ''} onChange={(e) => set({ shootHours: e.target.value === '' ? undefined : Number(e.target.value) })} /></label>
             <label className="small muted">Montage<input type="number" min={0} step={0.5} value={r.editHours ?? ''} onChange={(e) => set({ editHours: e.target.value === '' ? undefined : Number(e.target.value) })} /></label>
           </div>
@@ -548,7 +549,7 @@ function EstimateBar({ idea, fmt, formats, ctx }: { idea: Idea; fmt?: ReturnType
     <div className="estimate-bar">
       <div>
         <b className="estimate-total">≈ {e.total} h</b>
-        <span className="small muted"> · documentation {e.doc} h · tournage {e.shoot} h · montage {e.edit} h</span>
+        <span className="small muted"> · documentation {e.doc} h · écriture {e.write} h · tournage {e.shoot} h · montage {e.edit} h</span>
         <div className="tiny muted">En direct, d’après {e.basis}{e.changes.length ? ` + ${e.changes.join(', ')}` : ''}. Calcul gratuit, sans IA.</div>
       </div>
       <AiBtn label="✦ Ré-estimer avec l’IA" run={async () => { const t = await aiEstimate(idea, ctx); toast(`Estimation de l’assistant : ≈ ${t} h.`); }} />

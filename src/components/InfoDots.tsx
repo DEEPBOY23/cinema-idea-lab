@@ -69,7 +69,7 @@ export const INFOS: Info[] = [
 
   // ---- Fiche d'une idée
   { page: 'idea', sel: '.title-field', t: 'Titre', d: 'Le titre de travail de l’idée. Modifiable à tout moment.' },
-  { page: 'idea', sel: '.estimate-bar', t: 'Temps estimé', d: 'Documentation, tournage, montage : recalculé à chaque modification. « Ré-estimer avec l’IA » donne un avis plus fin.' },
+  { page: 'idea', sel: '.estimate-bar', t: 'Temps estimé', d: 'Tout le processus, en heures de travail : documentation, écriture (angle, structure, script), tournage, montage. Recalculé à chaque modification. « Ré-estimer avec l’IA » donne un avis plus fin.' },
   { page: 'idea', sel: '.guide-progress', t: 'Avancement', d: 'Les 6 étapes de l’idée. Chaque étape validée fait avancer la carte dans la Bibliothèque.' },
   { page: 'idea', sel: '.guide-head', has: 'L’idée', t: '1 · L’idée', d: 'Ton observation, l’œuvre concernée et le format. L’IA propose les formats qui collent.' },
   { page: 'idea', sel: '.guide-head', has: 'Documentation', t: '2 · Documentation', d: 'Range tes sources et notes. « ✦ Trouver des sources » cherche de vraies références sur le web.' },

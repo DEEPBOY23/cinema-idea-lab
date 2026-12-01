@@ -50,7 +50,7 @@ export function suggestIdeas(ideas: Idea[], events: IdeaEvent[], sessions: TimeS
       if (i.priority === 1) { score += 2; reasons.push('priorité haute'); }
       const h = i.formatId ? habit.get(i.formatId) : undefined;
       if (h) reasons.push(`structure → réalisation habituellement ≈ ${Math.max(1, Math.round(h / DAY))} j pour ce format`);
-      const est = (i.research?.docHours ?? 0) + (i.research?.shootHours ?? 0) + (i.research?.editHours ?? 0);
+      const est = (i.research?.docHours ?? 0) + (i.research ? i.research.writeHours ?? 1.5 : 0) + (i.research?.shootHours ?? 0) + (i.research?.editHours ?? 0);
       if (est) reasons.push(`≈ ${est} h estimées`);
       const worked = sessions.filter((s) => s.ideaId === i.id).reduce((a, s) => a + s.minutes, 0);
       if (worked) reasons.push(`${Math.round(worked / 60)} h déjà travaillées`);
