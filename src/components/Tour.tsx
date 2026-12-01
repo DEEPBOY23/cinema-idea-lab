@@ -78,7 +78,8 @@ export function Tour() {
     seedDemo().catch(() => { /* */ });
     try {
       if (!localStorage.getItem('cil.create.draft')) localStorage.setItem('cil.create.draft', JSON.stringify('Dans Her, tout le monde porte du corail sauf quand Theodore est seul.'));
-      if (!sessionStorage.getItem('cil.tour.shown')) { sessionStorage.setItem('cil.tour.shown', '1'); setSteps(STEPS); setK(0); }
+      // À chaque arrivée sur l'accueil de la visite (ouverture du lien, rechargement, mise à jour automatique de l'app).
+      if (pageOf(location.hash) === '') { setSteps(STEPS); setK(0); }
     } catch { /* */ }
     const open = (e: Event) => {
       if ((e as CustomEvent).detail === 'all') { setSteps(STEPS); setK(0); return; }
