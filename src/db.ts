@@ -1,4 +1,5 @@
 import { LabDB, LOCAL_TABLES } from './schema';
+import { IS_DEMO, DEMO_DB_NAME } from './lib/demo';
 export * from './schema';
 
 // ---- Configuration de la synchronisation (stockée localement, jamais de secret) ----
@@ -15,11 +16,12 @@ export function setSyncConfig(c: SyncConfig) {
   localStorage.setItem(SYNC_KEY, JSON.stringify(c));
 }
 
-export const db = new LabDB();
+// La visite a sa propre base, jamais synchronisée.
+export const db = IS_DEMO ? new LabDB(DEMO_DB_NAME, false) : new LabDB();
 
 export const syncActive = (() => {
   const cfg = getSyncConfig();
-  if (cfg.enabled && /^https:\/\/.+/.test(cfg.databaseUrl)) {
+  if (!IS_DEMO && cfg.enabled && /^https:\/\/.+/.test(cfg.databaseUrl)) {
     db.cloud.configure({
       databaseUrl: cfg.databaseUrl,
       requireAuth: false, // l'app reste utilisable sans compte

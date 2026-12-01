@@ -3,6 +3,7 @@
 // - Claude : clé API platform.claude.com, séparée de l'abonnement Claude.
 // Les clés restent sur cet appareil (localStorage) : jamais synchronisées, jamais exportées.
 import { getClaudeConfig, askClaude, claudeEnabled } from './claude';
+import { IS_DEMO, DEMO_AI_MESSAGE, demoAI } from './demo';
 
 export type Provider = 'gemini' | 'openai' | 'claude' | 'none';
 export interface OpenAIConfig { apiKey: string; model: string; tier?: OpenAITier }
@@ -29,12 +30,20 @@ export function clearGeminiConfig() { localStorage.removeItem(GKEY); notify(); }
 const hasKey = (p: Provider) => (p === 'gemini' ? !!getGeminiConfig().apiKey : p === 'openai' ? !!getOpenAIConfig().apiKey : p === 'claude' ? claudeEnabled() : false);
 
 /** Fournisseur actif : celui choisi s'il a une clé, sinon le premier configuré (Gemini d'abord). */
-export function getProvider(): Provider {
+/** Fournisseur réellement configuré (clé saisie), sans la simulation de la visite. */
+function realProvider(): Provider {
   let p: Provider | null = null;
   try { p = localStorage.getItem(PKEY) as Provider | null; } catch { /* */ }
   if (p === 'none') return 'none';
   if (p && hasKey(p)) return p;
   return (['gemini', 'openai', 'claude'] as Provider[]).find(hasKey) ?? 'none';
+}
+/** Visite : vraie IA si une clé a été saisie dans les Paramètres de la visite, sinon réponses simulées. */
+export const demoRealAI = () => IS_DEMO && realProvider() !== 'none';
+demoAI.real = demoRealAI;
+export function getProvider(): Provider {
+  if (IS_DEMO && !demoRealAI()) return 'gemini'; // visite sans clé : boutons visibles, réponses simulées
+  return realProvider();
 }
 export function setProvider(p: Provider) { localStorage.setItem(PKEY, p); notify(); }
 function notify() { window.dispatchEvent(new Event('cil-claude-config')); }
@@ -334,6 +343,7 @@ export interface AIText { text: string; model: string; note?: string }
 
 /** Texte libre (atelier). */
 export async function askAI(prompt: string, signal?: AbortSignal): Promise<AIText> {
+  if (IS_DEMO && !demoRealAI()) throw new Error(DEMO_AI_MESSAGE);
   const p = getProvider();
   if (p === 'gemini') return geminiChat('Tu es un assistant éditorial cinéma rigoureux. Réponds en français et tutoie l’utilisateur.', prompt, false, signal);
   if (p === 'openai') return openAIChat('Tu es un assistant éditorial cinéma rigoureux. Réponds en français et tutoie l’utilisateur.', prompt, false, signal);
@@ -346,6 +356,7 @@ export async function askAI(prompt: string, signal?: AbortSignal): Promise<AITex
 
 /** Réponse JSON structurée (rattachement aux formats, bac à idées). */
 export async function askAIJson<T>(system: string, user: string, signal?: AbortSignal): Promise<{ data: T; model: string }> {
+  if (IS_DEMO && !demoRealAI()) return demoJson<T>(system, signal);
   const p = getProvider();
   let res: AIText;
   if (p === 'gemini') res = await geminiChat(system, user, true, signal);
@@ -373,4 +384,12 @@ export async function researchLeads(prompt: string, signal?: AbortSignal): Promi
     `Tu aides un vidéaste cinéma à se documenter. Tu n'as PAS accès au web : ne donne aucune URL et n'invente aucun titre d'article. Propose 5 à 6 recherches précises à taper dans un moteur (noms propres, chef opérateur, termes techniques, en anglais si les sources sont surtout anglophones), chacune avec ce qu'elle doit permettre de trouver et le type de source visé (interview, making-of, article technique, analyse, masterclass, publicité à la cinématographie remarquable). Tutoie. Réponds en JSON : {"leads":[{"query":"","why":"","kind":""}]}`,
     prompt, signal);
   return (data.leads ?? []).filter((l) => l?.query).slice(0, 6);
+}
+
+/** Visite : réponses simulées pour « Créer » (générer des idées, autres angles). Rien ne part sur le réseau. */
+async function demoJson<T>(system: string, signal?: AbortSignal): Promise<{ data: T; model: string }> {
+  await new Promise<void>((res, rej) => { const t = setTimeout(res, 1600); signal?.addEventListener('abort', () => { clearTimeout(t); rej(Object.assign(new Error('Annulé'), { name: 'AbortError' })); }); });
+  if (system.includes('"ideas":[')) { const { DEMO_GENERATED } = await import('./demoSeed'); return { data: { ideas: DEMO_GENERATED } as T, model: 'visite (simulé)' }; }
+  if (system.includes('NOUVEAUX angles')) return { data: { angles: ['Le corail disparaît dans les scènes de dispute', 'Comparer avec la palette froide de Blade Runner 2049', 'Ce que la couleur dit du futur imaginé par le film'] } as T, model: 'visite (simulé)' };
+  throw new Error(DEMO_AI_MESSAGE);
 }

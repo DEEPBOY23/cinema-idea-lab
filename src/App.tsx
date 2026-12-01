@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Tour, DemoBanner } from './components/Tour';
+import { InfoDots } from './components/InfoDots';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { db, syncActive } from './db';
 import { useRoute } from './hooks';
@@ -136,6 +138,9 @@ export default function App() {
       {more && <MoreSheet onClose={() => setMore(false)} />}
       {palette && <Palette onClose={() => setPalette(false)} />}
       {capture && <Capture onClose={() => setCapture(false)} />}
+      <Tour />
+      <DemoBanner />
+      <InfoDots />
       <Toasts />
     </div>
   );

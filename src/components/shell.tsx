@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { IS_DEMO } from '../lib/demo';
+import { TourHelpButton } from './Tour';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Home, Inbox, LayoutGrid, BookOpen, PenTool, Film, Lightbulb, FolderOpen, CalendarDays, BarChart3, Settings,
@@ -98,7 +100,7 @@ export function TopBar({ top, sub, onSearch, onCapture }: { top: string; sub?: s
         <div className="crumbs"><ChevronRight size={16} style={{ opacity: .5 }} /><b>{labelOf(top)}</b>{sub && <><ChevronRight size={16} style={{ opacity: .5 }} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span></>}</div>
         <button className="search-pill" onClick={onSearch} aria-label="Rechercher"><Search size={18} /><span>Rechercher…</span><kbd>⌘ K</kbd></button>
         <button className="round-btn" aria-label="Noter une amélioration" title="Noter une remarque ou une amélioration" onClick={() => setRemark(true)}><MessageSquarePlus size={19} /></button>
-        <button className="round-btn" aria-label="Rappels" onClick={() => setBell(!bell)}><Bell size={19} />{reminders.length > 0 && <span className="dot" />}</button>
+        {IS_DEMO ? <TourHelpButton /> : <button className="round-btn" aria-label="Rappels" onClick={() => setBell(!bell)}><Bell size={19} />{reminders.length > 0 && <span className="dot" />}</button>}
         <button className="round-btn milk" aria-label="Capturer une idée" onClick={onCapture}><Plus size={20} /></button>
       </div>
       {remark && <QuickRemark page={sub ? `${labelOf(top)} · ${sub}` : labelOf(top)} onClose={() => setRemark(false)} />}
@@ -143,18 +145,20 @@ export function Dock({ top, onCapture, onMore }: { top: string; onCapture: () =>
   );
 }
 
-const MORE_GROUPS: [string, string[]][] = [
-  ['Écrire', ['bac', 'atelier']],
-  ['Ressources', ['docs', 'articles', 'films', 'formats']],
-  ['Suivre', ['planning', 'stats', 'ameliorations']],
+// Catégories du menu « Plus » : nom, sous-titre, teinte (mate, accordée aux statuts), écrans.
+const MORE_GROUPS: [string, string, string, string[]][] = [
+  ['Écrire', 'Trier et travailler tes idées', 'copper', ['bac', 'atelier']],
+  ['Ressources', 'Ce qui nourrit tes vidéos', 'blue', ['docs', 'articles', 'films', 'formats']],
+  ['Suivre', 'Ton rythme et l’app', 'green', ['planning', 'stats', 'ameliorations']],
 ];
 export function MoreSheet({ onClose }: { onClose: () => void }) {
   return (
     <div className="more-sheet" onClick={onClose}>
-      <div className="more-inner more-grouped">
-        {MORE_GROUPS.map(([g, paths]) => (
-          <section key={g}>
-            <span className="more-group">{g}</span>
+      <div className="more-inner more-grouped" onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) e.stopPropagation(); }}>
+        <p className="more-title">Plus · les autres écrans, rangés en 3 catégories</p>
+        {MORE_GROUPS.map(([g, sub, tint, paths]) => (
+          <section key={g} className={`more-cat ${tint}`}>
+            <span className="more-group"><b>{g}</b><small>{sub}</small></span>
             {paths.map((p) => NAV.find((n) => n.path === p)).filter(Boolean).map((n) => {
               const { path, label, Icon } = n!; const hint = (n as { hint?: string }).hint;
               return <a key={path} href={`#/${path}`}><Icon size={18} strokeWidth={1.7} /><span><b>{label}</b>{hint && <small>{hint}</small>}</span></a>;

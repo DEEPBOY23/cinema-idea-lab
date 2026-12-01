@@ -1045,3 +1045,46 @@ select { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .press-bar i { animation-timing-function: steps(2, end); } }
 .ic-main { position: relative; }
 .ic-main .press-bar { bottom: 4px; }
+
+/* ---- Visite guidée ---- */
+.tour { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.tour-dim { position: fixed; inset: 0; background: rgba(8, 7, 6, .55); }
+.tour-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(8, 7, 6, .58), 0 0 0 2px rgba(224, 138, 82, .9), 0 0 26px rgba(224, 138, 82, .45); transition: all .35s cubic-bezier(.3, .9, .3, 1); }
+.tour-bubble { position: fixed; pointer-events: auto; padding: 16px 18px 14px; border-radius: 20px; background: rgba(28, 24, 21, .96); border: 1px solid rgba(224, 138, 82, .45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5); animation: tour-in .3s ease both; }
+.tour-bubble h3 { margin: 4px 0 6px; font-size: 1.05rem; }
+.tour-bubble p { margin: 0; font-size: .9rem; line-height: 1.5; color: rgba(248, 249, 250, .86); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; }
+.tour-count { font-size: .72rem; letter-spacing: .06em; color: #e08a52; font-variant-numeric: tabular-nums; }
+.tour-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.tour-foot .btn { display: inline-flex; align-items: center; gap: 4px; }
+.tour-all { display: block; margin: 10px auto 0; }
+@keyframes tour-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.demo-banner { position: fixed; z-index: 90; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 4px); display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px;
+  background: rgba(224, 138, 82, .18); border: 1px solid rgba(224, 138, 82, .45); font-size: .7rem; color: #f1c7a8; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.demo-banner button { border: 0; background: rgba(255, 255, 255, .08); color: inherit; font: inherit; padding: 3px 9px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; }
+@media (max-width: 760px) { .demo-banner { top: auto; bottom: calc(env(safe-area-inset-bottom) + 92px); } }
+
+/* ---- Visite : pastilles « i » ---- */
+.info-dot { position: fixed; z-index: 120; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .55);
+  background: #e08a52; color: #1c1815; font: 700 11px/16px Georgia, serif; font-style: italic; text-align: center; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45); animation: info-pop .3s ease both; }
+.info-dot::after { content: ''; position: absolute; inset: -9px; } /* zone tactile 36 px */
+.info-dot.on { background: #f8f9fa; }
+@keyframes info-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.info-catch { position: fixed; inset: 0; z-index: 130; }
+.info-bubble { z-index: 140; padding: 14px 16px; }
+.info-bubble h3 { font-size: 1rem; }
+.demo-banner button.on { background: rgba(224, 138, 82, .35); }
+
+/* ---- Menu « Plus » : catégories en bannières ---- */
+.more-title { margin: 2px 10px 6px; font-size: .74rem; opacity: .6; }
+.more-grouped section.more-cat { border-top: 0; margin-top: 6px; padding: 0 0 4px; border-radius: 16px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .06); overflow: hidden; }
+.more-cat .more-group { display: flex; align-items: baseline; gap: 8px; text-transform: none; letter-spacing: 0; opacity: 1; padding: 7px 12px; margin-bottom: 2px;
+  border-left: 3px solid var(--cat); background: linear-gradient(90deg, color-mix(in srgb, var(--cat) 24%, transparent), transparent 85%); }
+.more-cat .more-group b { font-size: .78rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--cat); }
+.more-cat .more-group small { font-size: .72rem; opacity: .6; }
+.more-cat.copper { --cat: #e08a52; } .more-cat.blue { --cat: #6e9fd0; } .more-cat.green { --cat: #84b86c; }
+.more-grouped .more-settings { margin-top: 6px; border-top: 0; border-radius: 16px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .06); }
+body:has(.more-sheet) .demo-banner { display: none; }
+.info-link { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: .84rem !important; color: #f1c7a8 !important; }
