@@ -220,7 +220,8 @@ const KEY = 'cil.infodots';
 const visible = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > -window.innerHeight && r.top < window.innerHeight * 2 && r.right > 0 && r.left < window.innerWidth;
 /** Élément dans une barre fixe (haut, bas, menu Plus, bandeau) : sa pastille reste fixe à l'écran. */
 const inFixed = (el: Element) => { for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
-type Dot = { i: number; x: number; y: number; f: boolean };
+/** f = dans une barre fixe ; b = distance au bas de l'écran (barres du bas : suit la barre de Safari qui grandit ou rétrécit). */
+type Dot = { i: number; x: number; y: number; f: boolean; b?: number };
 
 export function InfoDots() {
   const [on, setOn] = useState(() => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } });
@@ -253,9 +254,13 @@ export function InfoDots() {
           const r = el.getBoundingClientRect();
           const f = inFixed(el);
           // Hors barres fixes : coordonnées de la page, la pastille défile avec le contenu (pas de décalage au glisser).
-          const x = Math.min(Math.max(r.right - 9, 10), window.innerWidth - 12) + (f ? 0 : window.scrollX), y = (f ? Math.max(r.top + 3, 8) : r.top + 3 + window.scrollY);
+          const mr = (document.querySelector('.main') ?? document.body).getBoundingClientRect();
+          const cx = Math.min(Math.max(r.right - 9, 10), window.innerWidth - 12);
+          // Contenu : coordonnées dans .main (la pastille défile avec la page et passe sous les barres). Barres : coordonnées écran.
+          const x = f ? cx : cx - mr.left, y = f ? Math.max(r.top + 3, 8) : r.top + 3 - mr.top;
           if (out.some((d) => d.f === f && Math.abs(d.x - x) < 18 && Math.abs(d.y - y) < 18)) return;
-          out.push({ i, x, y, f });
+          const b = f && r.top > window.innerHeight / 2 ? window.innerHeight - (r.top + 3) : undefined;
+          out.push({ i, x, y, f, b });
         });
         setDots(out);
       });
@@ -277,13 +282,15 @@ export function InfoDots() {
     width: W, left: Math.min(Math.max(16, open.x - W + 20), vw - W - 16),
     ...(open.y < vh - 260 ? { top: open.y + 22 } : { bottom: vh - open.y + 10 }),
   } : undefined;
+  const dotBtn = (d: Dot) => (
+    <button key={d.i} className={`info-dot${open?.i === d.i ? ' on' : ''}`} style={d.f ? { position: 'fixed', left: d.x - 9, ...(d.b !== undefined ? { bottom: d.b - 9 } : { top: d.y - 9 }) } : { position: 'absolute', left: d.x - 9, top: d.y - 9, zIndex: 5 }}
+      aria-label={`Explication : ${INFOS[d.i].t}`}
+      onClick={(e) => { e.stopPropagation(); const bb = e.currentTarget.getBoundingClientRect(); setOpen(open?.i === d.i ? null : { i: d.i, x: bb.left + 9, y: bb.top + 9 }); }}>i</button>
+  );
   return createPortal(
     <>
-      {dots.map((d) => (
-        <button key={d.i} className={`info-dot${open?.i === d.i ? ' on' : ''}`} style={{ left: d.x - 9, top: d.y - 9, position: d.f ? 'fixed' : 'absolute' }}
-          aria-label={`Explication : ${INFOS[d.i].t}`}
-          onClick={(e) => { e.stopPropagation(); const b = e.currentTarget.getBoundingClientRect(); setOpen(open?.i === d.i ? null : { i: d.i, x: b.left + 9, y: b.top + 9 }); }}>i</button>
-      ))}
+      {dots.filter((d) => d.f).map(dotBtn)}
+      {createPortal(<>{dots.filter((d) => !d.f).map(dotBtn)}</>, document.querySelector('.main') ?? document.body)}
       {info && (
         <>
           <div className="info-catch" onClick={() => setOpen(null)} />
