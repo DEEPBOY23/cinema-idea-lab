@@ -1156,3 +1156,4 @@ body:has(.more-sheet) .demo-banner { display: none; }
 .tour-timer { height: 3px; margin: 12px 0 -4px; border-radius: 2px; background: #e08a52; transform-origin: left; animation: tour-timer linear both; }
 @keyframes tour-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .tour-off { flex-basis: 100%; text-align: center; margin-top: 2px; opacity: .7; }
+.tour-key { display: flex; width: 100%; justify-content: center; gap: 8px; margin-top: 10px; }

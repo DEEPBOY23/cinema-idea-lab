@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HelpCircle, X, ChevronLeft, ChevronRight, RotateCcw, Play, Pause } from 'lucide-react';
+import { HelpCircle, X, ChevronLeft, ChevronRight, RotateCcw, KeyRound } from 'lucide-react';
 import { IS_DEMO, resetDemo } from '../lib/demo';
 import { seedDemo } from '../lib/demoSeed';
 
@@ -33,7 +33,7 @@ export const STEPS: Step[] = [
   { page: 'planning', go: 'planning', title: '10 · Le Planning', text: 'Place tes idées sur les semaines à venir pour tenir ton rythme de publication, et vois d’un coup d’œil ce qui sort quand.' },
   { page: 'stats', go: 'stats', title: '11 · Les Statistiques', text: 'Combien d’idées passent de l’observation à la publication, combien de temps ça prend, et à quelle étape elles bloquent le plus souvent.' },
   { page: '', go: '', sel: '[aria-label="Noter une amélioration"]', title: 'Faire évoluer l’app', text: 'Sur chaque écran, ce bouton note une remarque sur l’app (avec une capture si besoin), sans quitter la page. Toutes les remarques se retrouvent dans « Améliorations ».' },
-  { page: '', go: '', sel: '.tour-help', title: 'C’est à toi', text: 'Ce bouton « ? » réexplique l’écran où tu te trouves, à tout moment. Explore librement : crée une idée, glisse une carte, génère des idées dans Créer. Tout est un exemple.' },
+  { page: '', go: '', sel: '.tour-help', title: 'C’est à toi', text: 'Ce bouton « ? » réexplique l’écran où tu te trouves, à tout moment. Explore librement : crée une idée, glisse une carte, génère des idées dans Créer. Pour que l’assistant réponde pour de vrai, entre une clé IA (Gemini, gratuite).' },
 ];
 
 /** Écran courant, au format des `page` des étapes. */
@@ -63,7 +63,6 @@ export function Tour() {
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [k, setK] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [auto, setAuto] = useState(false); // mode auto : la visite avance toute seule
   const bubbleRef = useRef<HTMLDivElement>(null);
   // La bulle reste toujours entière à l'écran (iPhone : barre d'état en haut, menu et barre de Safari en bas).
   useLayoutEffect(() => {
@@ -82,7 +81,6 @@ export function Tour() {
       if (!sessionStorage.getItem('cil.tour.shown')) { sessionStorage.setItem('cil.tour.shown', '1'); setSteps(STEPS); setK(0); }
     } catch { /* */ }
     const open = (e: Event) => {
-      setAuto(false);
       if ((e as CustomEvent).detail === 'all') { setSteps(STEPS); setK(0); return; }
       const here = pageOf(location.hash);
       const mine = STEPS.filter((s) => s.page === here && (here !== '' || s.sel !== '.tour-help'));
@@ -94,12 +92,6 @@ export function Tour() {
   }, []);
 
   const step = steps?.[k];
-  const dwell = step ? Math.min(15000, Math.max(6000, 3000 + step.text.length * 40)) : 0;
-  useEffect(() => {
-    if (!auto || !steps || !step) return;
-    const t = window.setTimeout(() => { if (k < steps.length - 1) setK(k + 1); else { setAuto(false); setSteps(null); } }, dwell + (step.go !== undefined ? 700 : 0));
-    return () => clearTimeout(t);
-  }, [auto, steps, step, k, dwell]);
   const measure = useCallback(() => { if (step) { const el = findEl(step); setRect(el ? el.getBoundingClientRect() : null); } }, [step]);
 
   // Aller à l'écran de l'étape, attendre l'élément, le centrer.
@@ -123,7 +115,7 @@ export function Tour() {
   }, [step, measure]);
 
   if (!IS_DEMO || !steps || !step) return null;
-  const close = () => { setSteps(null); setAuto(false); };
+  const close = () => setSteps(null);
   const last = k === steps.length - 1;
   const vw = window.innerWidth, vh = window.innerHeight;
   const W = Math.min(380, vw - 32);
@@ -145,21 +137,19 @@ export function Tour() {
         </div>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
-        {auto && <div className="tour-timer" key={k} style={{ animationDuration: `${dwell + (step.go !== undefined ? 700 : 0)}ms` }} />}
-        {steps === STEPS && k === 0 && !auto ? (
+        {steps === STEPS && k === 0 ? (
           <div className="tour-foot tour-choice">
             <button className="btn sm ghost" onClick={close}>Explorer seul</button>
-            <button className="btn sm" onClick={() => setK(1)}>Pas à pas <ChevronRight size={15} /></button>
-            <button className="btn sm primary" onClick={() => { setAuto(true); setK(1); }}><Play size={14} /> Mode auto</button>
+            <button className="btn sm primary" onClick={() => setK(1)}>Commencer la visite <ChevronRight size={15} /></button>
           </div>
         ) : (
           <div className="tour-foot">
             <button className="btn sm ghost" disabled={k === 0} onClick={() => setK(k - 1)}><ChevronLeft size={15} /> Retour</button>
-            <button className="btn sm ghost" onClick={() => setAuto(!auto)} aria-label={auto ? 'Mettre en pause' : 'Lecture automatique'}>{auto ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Auto</>}</button>
-            {last ? <button className="btn sm primary" onClick={close}>Terminer</button>
+            {last ? <button className={`btn sm ${steps === STEPS ? 'ghost' : 'primary'}`} onClick={close}>Terminer</button>
               : <button className="btn sm primary" onClick={() => setK(k + 1)}>Suivant <ChevronRight size={15} /></button>}
           </div>
         )}
+        {last && steps === STEPS && <button className="btn primary tour-key" onClick={() => { close(); goToKey(); }}><KeyRound size={16} /> Entrer ma clé IA</button>}
         {last && steps !== STEPS && <button className="link-btn tiny tour-all" onClick={() => { setSteps(STEPS); setK(0); }}>Revoir la visite complète</button>}
       </div>
     </div>,
@@ -180,4 +170,18 @@ export function DemoBanner() {
       <button onClick={() => { if (confirm('Effacer tout ce que tu as fait dans la visite et repartir des exemples ?')) resetDemo(); }} aria-label="Recommencer la visite"><RotateCcw size={13} /></button>
     </div>
   );
+}
+
+/** Fin de visite : ouvre Paramètres, déplie la section IA et place le curseur dans le champ de la clé Gemini. */
+function goToKey() {
+  location.hash = '/settings';
+  let tries = 0;
+  const look = () => {
+    const d = [...document.querySelectorAll('details')].find((x) => x.querySelector('summary')?.textContent?.includes('Assistant IA'));
+    if (d) d.open = true;
+    const inp = document.querySelector<HTMLInputElement>('input[placeholder*="AIza"]');
+    if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); return; }
+    if (++tries < 30) setTimeout(look, 100);
+  };
+  setTimeout(look, 150);
 }
