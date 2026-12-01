@@ -1150,3 +1150,9 @@ body:has(.more-sheet) .demo-banner { display: none; }
 .to-finish li::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: color-mix(in srgb, var(--c) 70%, transparent); }
 .tf-tag { flex: none; font-size: .72rem; white-space: nowrap; padding: 2px 8px; border-radius: 999px; color: color-mix(in srgb, var(--c) 80%, #f8f9fa); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }
 .tf-steps span.cur { background: color-mix(in srgb, var(--c) 80%, transparent); }
+.tour .tour-bubble { max-height: calc(100dvh - 150px); overflow-y: auto; }
+.tour-choice { flex-wrap: wrap; }
+.tour-choice .btn { flex: 1 1 auto; justify-content: center; }
+.tour-timer { height: 3px; margin: 12px 0 -4px; border-radius: 2px; background: #e08a52; transform-origin: left; animation: tour-timer linear both; }
+@keyframes tour-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tour-off { flex-basis: 100%; text-align: center; margin-top: 2px; opacity: .7; }

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HelpCircle, X, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { HelpCircle, X, ChevronLeft, ChevronRight, RotateCcw, Play, Pause } from 'lucide-react';
 import { IS_DEMO, resetDemo } from '../lib/demo';
 import { seedDemo } from '../lib/demoSeed';
 
@@ -9,7 +9,7 @@ interface Step { page: string; go?: string; sel?: string; has?: string; up?: str
 
 const IDEA = 'ideas/sib1';
 export const STEPS: Step[] = [
-  { page: '', go: '', title: 'Bienvenue dans Cinema Lab', text: 'L’app transforme une observation de film en vidéo courte publiée, sans rien perdre en route. Chaque idée suit le même chemin : dans les nuages → à filmer → filmée. Cette visite te montre chaque écran et comment ils s’enchaînent. Tout ici est un exemple : touche, modifie, rien ne casse.' },
+  { page: '', go: '', title: 'Bienvenue dans Cinema Lab', text: 'D’une observation de film à une vidéo publiée, étape par étape. Tout fonctionne ici, sur des exemples : crée, modifie, rien ne casse. Laisse-toi guider ou explore seul.' },
   { page: '', go: '', sel: '.home-entries', title: '1 · Créer ou reprendre', text: 'Deux portes d’entrée. Créer : une phrase devient des idées et des angles ; « Plusieurs à la fois » ouvre le Bac à idées pour une grosse session. Mes idées : tout ce que tu as déjà commencé.' },
   { page: '', go: '', sel: '.to-finish', title: 'À finir', text: 'Pour reprendre là où tu t’es arrêté : tes idées épinglées d’abord, puis les plus avancées. Chaque ligne montre l’étape atteinte et la suivante. L’épingle met une idée en priorité, même peu avancée.' },
   { page: '', go: '', sel: '.bar-row', up: '.card', title: 'L’objectif de la semaine', text: 'Ton rythme de publication (analyses longues, analyses courtes). Il se remplit tout seul quand une idée est réalisée ou publiée, et renvoie vers le Planning.' },
@@ -63,15 +63,26 @@ export function Tour() {
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [k, setK] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [auto, setAuto] = useState(false); // mode auto : la visite avance toute seule
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  // La bulle reste toujours entière à l'écran (iPhone : barre d'état en haut, menu et barre de Safari en bas).
+  useLayoutEffect(() => {
+    const b = bubbleRef.current; if (!b) return;
+    b.style.translate = '';
+    const br = b.getBoundingClientRect(), minTop = 52, maxBottom = window.innerHeight - 96;
+    if (br.top < minTop) b.style.translate = `0 ${minTop - br.top}px`;
+    else if (br.bottom > maxBottom && br.top - (br.bottom - maxBottom) >= minTop) b.style.translate = `0 ${maxBottom - br.bottom}px`;
+  });
 
   useEffect(() => {
     if (!IS_DEMO) return;
     seedDemo().catch(() => { /* */ });
     try {
       if (!localStorage.getItem('cil.create.draft')) localStorage.setItem('cil.create.draft', JSON.stringify('Dans Her, tout le monde porte du corail sauf quand Theodore est seul.'));
-      if (!localStorage.getItem('cil.tour.seen')) { localStorage.setItem('cil.tour.seen', '1'); setSteps(STEPS); setK(0); }
+      if (!sessionStorage.getItem('cil.tour.shown')) { sessionStorage.setItem('cil.tour.shown', '1'); setSteps(STEPS); setK(0); }
     } catch { /* */ }
     const open = (e: Event) => {
+      setAuto(false);
       if ((e as CustomEvent).detail === 'all') { setSteps(STEPS); setK(0); return; }
       const here = pageOf(location.hash);
       const mine = STEPS.filter((s) => s.page === here && (here !== '' || s.sel !== '.tour-help'));
@@ -83,6 +94,12 @@ export function Tour() {
   }, []);
 
   const step = steps?.[k];
+  const dwell = step ? Math.min(15000, Math.max(6000, 3000 + step.text.length * 40)) : 0;
+  useEffect(() => {
+    if (!auto || !steps || !step) return;
+    const t = window.setTimeout(() => { if (k < steps.length - 1) setK(k + 1); else { setAuto(false); setSteps(null); } }, dwell + (step.go !== undefined ? 700 : 0));
+    return () => clearTimeout(t);
+  }, [auto, steps, step, k, dwell]);
   const measure = useCallback(() => { if (step) { const el = findEl(step); setRect(el ? el.getBoundingClientRect() : null); } }, [step]);
 
   // Aller à l'écran de l'étape, attendre l'élément, le centrer.
@@ -106,7 +123,7 @@ export function Tour() {
   }, [step, measure]);
 
   if (!IS_DEMO || !steps || !step) return null;
-  const close = () => setSteps(null);
+  const close = () => { setSteps(null); setAuto(false); };
   const last = k === steps.length - 1;
   const vw = window.innerWidth, vh = window.innerHeight;
   const W = Math.min(380, vw - 32);
@@ -121,19 +138,28 @@ export function Tour() {
   return createPortal(
     <div className="tour" role="dialog" aria-label="Visite guidée">
       {rect ? <div className="tour-spot" style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} /> : <div className="tour-dim" />}
-      <div className="tour-bubble" style={style}>
+      <div className="tour-bubble" style={style} ref={bubbleRef}>
         <div className="tour-head">
           <span className="tour-count">{k + 1} / {steps.length}</span>
           <button className="icon-btn" aria-label="Fermer la visite" onClick={close}><X size={16} /></button>
         </div>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
-        <div className="tour-foot">
-          {steps === STEPS && k === 0 ? <button className="btn sm ghost" onClick={close}>Explorer seul</button>
-            : <button className="btn sm ghost" disabled={k === 0} onClick={() => setK(k - 1)}><ChevronLeft size={15} /> Retour</button>}
-          {last ? <button className="btn sm primary" onClick={close}>Terminer</button>
-            : <button className="btn sm primary" onClick={() => setK(k + 1)}>{k === 0 && steps === STEPS ? 'Commencer la visite' : 'Suivant'} <ChevronRight size={15} /></button>}
-        </div>
+        {auto && <div className="tour-timer" key={k} style={{ animationDuration: `${dwell + (step.go !== undefined ? 700 : 0)}ms` }} />}
+        {steps === STEPS && k === 0 && !auto ? (
+          <div className="tour-foot tour-choice">
+            <button className="btn sm ghost" onClick={close}>Explorer seul</button>
+            <button className="btn sm" onClick={() => setK(1)}>Pas à pas <ChevronRight size={15} /></button>
+            <button className="btn sm primary" onClick={() => { setAuto(true); setK(1); }}><Play size={14} /> Mode auto</button>
+          </div>
+        ) : (
+          <div className="tour-foot">
+            <button className="btn sm ghost" disabled={k === 0} onClick={() => setK(k - 1)}><ChevronLeft size={15} /> Retour</button>
+            <button className="btn sm ghost" onClick={() => setAuto(!auto)} aria-label={auto ? 'Mettre en pause' : 'Lecture automatique'}>{auto ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Auto</>}</button>
+            {last ? <button className="btn sm primary" onClick={close}>Terminer</button>
+              : <button className="btn sm primary" onClick={() => setK(k + 1)}>Suivant <ChevronRight size={15} /></button>}
+          </div>
+        )}
         {last && steps !== STEPS && <button className="link-btn tiny tour-all" onClick={() => { setSteps(STEPS); setK(0); }}>Revoir la visite complète</button>}
       </div>
     </div>,
