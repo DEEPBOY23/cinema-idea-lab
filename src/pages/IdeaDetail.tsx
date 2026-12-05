@@ -183,7 +183,7 @@ export default function IdeaDetail({ id }: { id: string }) {
 
         </> },
         { title: 'Script', hint: 'L’IA prépare un script, tu le révises avec tes mots.', body: <>
-      <Section title={`Script${idea.scriptReviewed ? ' · ✓ finalisé' : idea.scriptAI && !idea.scriptReviewed ? ' · version IA à relire' : ''}`} open={!!(idea.script || idea.scriptAI)}>
+      <Section title={`Script${idea.scriptReviewed ? ' · ✓ finalisé' : sourceOf(idea) === 'ia' ? (idea.scriptAI ? ' · version IA à relire' : '') : idea.script && idea.script === idea.scriptAssembled ? ' · assemblé depuis la structure' : ''}`} open={!!(idea.script || idea.scriptAI)}>
         <ScriptTabs idea={idea} ctx={ctx} target={target} wpm={settings.wpm} />
         <details><summary className="small muted">Versions antérieures de ta version</summary>
           <VersionsPanel entityId={id} field="script" current={idea.script} onRestore={async (v) => { await snapshot('ideas', id, 'script', idea.script, 'restore'); await up({ script: v }); }} />
@@ -307,7 +307,7 @@ function ResearchText({ label, value, onSave }: { label: string; value: string; 
 function StructureEditor({ idea, beats, setBeats, fmt, target, total, ctx }: { idea: Idea; beats: Beat[]; setBeats: (b: Beat[]) => void; fmt?: ReturnType<typeof useFormats>[number]; target?: number; total: number; ctx: any }) {
   const [local, setLocal] = useState(beats);
   useEffect(() => setLocal(beats), [JSON.stringify(beats)]);
-  const commit = (b: Beat[]) => { setLocal(b); setBeats(b); };
+  const commit = (b: Beat[]) => { setLocal(b); setBeats(b); void syncScriptFromStructure(idea, b); };
   const edit = (i: number, c: Partial<Beat>) => setLocal(local.map((x, j) => (j === i ? { ...x, ...c, validatedAt: undefined } : x)));
   const stamp = (t: number) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ');
   const move = (i: number, d: number) => { const b = [...local]; const [x] = b.splice(i, 1); b.splice(i + d, 0, x); commit(b); };
@@ -564,8 +564,44 @@ async function draftScriptAI(idea: Idea, ctx: any, target?: number) {
   return t;
 }
 
+/** Script assemblé : les textes des temps forts validés, dans l'ordre de la structure. Aucune IA. */
+export const structureReady = (beats: Beat[]) => beats.length > 0 && beats.every((b) => b.validatedAt && b.content.trim());
+export const assembleScript = (beats: Beat[]) => (structureReady(beats) ? beats.map((b) => b.content.trim()).join('\n\n') : '');
+const sourceOf = (i: Idea) => i.scriptSource ?? (i.scriptAI && !i.scriptAssembled ? 'ia' : 'structure');
+/** Structure dynamique : dès qu'un temps fort est validé ou que l'ordre change, « Ma version » se ré-assemble,
+ *  tant que tu ne l'as pas retouchée à la main (sinon on te propose la mise à jour, sans rien écraser). */
+async function syncScriptFromStructure(idea: Idea, beats: Beat[]) {
+  if (sourceOf(idea) !== 'structure') return;
+  const text = assembleScript(beats);
+  if (!text || text === idea.scriptAssembled) return;
+  const untouched = !idea.script.trim() || idea.script === (idea.scriptAssembled ?? '');
+  if (untouched) await updateIdea(idea.id, { script: text, scriptAssembled: text, scriptReviewed: false });
+}
+
 /** Deux onglets : la maquette de l'IA (jamais écrasée par toi) et ta version, que tu valides. */
 function ScriptTabs({ idea, ctx, target, wpm }: { idea: Idea; ctx: any; target?: number; wpm: number }) {
+  const src = sourceOf(idea);
+  const set = (s: 'structure' | 'ia') => updateIdea(idea.id, { scriptSource: s });
+  return (
+    <div>
+      <div className="script-source">
+        <span className="tiny muted">Mon script vient de :</span>
+        <div className="seg">
+          <button className={src === 'structure' ? 'on' : ''} onClick={() => set('structure')}>↻ Ma structure</button>
+          <button className={src === 'ia' ? 'on' : ''} onClick={() => set('ia')}>✦ L’IA</button>
+        </div>
+      </div>
+      {src === 'structure' ? (
+        <>
+          <StructureSync idea={idea} />
+          <Field table="ideas" id={idea.id} field="script" value={idea.script} multiline rows={10} versioned placeholder="Ton script apparaîtra ici dès que tous les temps forts de ta structure seront validés. Tu peux le retoucher ensuite." />
+        </>
+      ) : <ScriptAI idea={idea} ctx={ctx} target={target} wpm={wpm} />}
+    </div>
+  );
+}
+
+function ScriptAI({ idea, ctx, target, wpm }: { idea: Idea; ctx: any; target?: number; wpm: number }) {
   const [tab, setTab] = useState<'ai' | 'mine'>(idea.script.trim() || !idea.scriptAI ? 'mine' : 'ai');
   const cur = tab === 'ai' ? (idea.scriptAI ?? '') : idea.script;
   return (
@@ -684,4 +720,21 @@ function Guide({ idea, steps }: { idea: Idea; steps: { title: string; hint: stri
       })}
     </div>
   );
+}
+
+/** Lien Structure → Script (mode « Assembler ma structure »). */
+function StructureSync({ idea }: { idea: Idea }) {
+  const total = idea.structure.length, ok = idea.structure.filter((b) => b.validatedAt && b.content.trim()).length;
+  const text = assembleScript(idea.structure);
+  const put = async () => {
+    if (idea.script.trim() && idea.script !== idea.scriptAssembled && !confirm('Remplacer ton script par la structure assemblée ? (ta version actuelle reste dans l’historique)')) return;
+    if (idea.script.trim()) await snapshot('ideas', idea.id, 'script', idea.script, 'manual');
+    await updateIdea(idea.id, { script: text, scriptAssembled: text, scriptReviewed: false });
+  };
+  if (!total) return <p className="tiny muted struct-sync">Construis d’abord ta structure (étape Structure) : ses temps forts deviendront ton script.</p>;
+  if (!text) return <p className="small struct-sync">Valide tous les temps forts de ta structure pour assembler ton script : <b>{ok}/{total} validés</b>.</p>;
+  if (idea.script === text) return <p className="tiny muted struct-sync">↻ Assemblé depuis ta structure ({total} temps forts). Modifie et revalide la structure : le script suit.</p>;
+  if (!idea.script.trim() || (text !== idea.scriptAssembled && idea.script === idea.scriptAssembled)) return <div className="struct-sync changed"><span className="small">Ta structure est validée.</span><button className="btn sm primary" onClick={put}>↻ Assembler mon script</button></div>;
+  if (text === idea.scriptAssembled) return <p className="tiny muted struct-sync">Tu as retouché le script assemblé. <button className="link-btn tiny" onClick={put}>Ré-assembler depuis la structure</button></p>;
+  return <div className="struct-sync changed"><span className="small">Ta structure a changé depuis ton script.</span><button className="btn sm" onClick={put}>↻ Mettre à jour depuis la structure</button></div>;
 }

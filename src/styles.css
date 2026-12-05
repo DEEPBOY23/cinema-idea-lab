@@ -1157,3 +1157,7 @@ body:has(.more-sheet) .demo-banner { display: none; }
 @keyframes tour-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .tour-off { flex-basis: 100%; text-align: center; margin-top: 2px; opacity: .7; }
 .tour-key { display: flex; width: 100%; justify-content: center; gap: 8px; margin-top: 10px; }
+.struct-sync { margin: 0 0 8px; }
+.struct-sync.changed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(224, 138, 82, .1); border: 1px solid rgba(224, 138, 82, .35); }
+.script-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.script-source .seg { flex-wrap: nowrap; }

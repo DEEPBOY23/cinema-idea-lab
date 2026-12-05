@@ -68,6 +68,8 @@ export interface Idea {
   paused: boolean;
   scriptAI?: string; // script préparé par l'IA (maquette), jamais écrasé par ta version
   scriptReviewed?: boolean; // ta version est relue et finalisée
+  scriptSource?: 'structure' | 'ia'; // d'où vient le script : assemblé depuis la structure, ou généré par l'IA
+  scriptAssembled?: string; // dernier script assemblé automatiquement depuis la structure (pour savoir si tu l'as retouché)
   parentId?: string; // variante de cette idée principale
   importance?: Importance;
   guideStep?: number; // étape du guide de création (1 à 6)
