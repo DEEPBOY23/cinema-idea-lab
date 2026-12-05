@@ -22,6 +22,7 @@ import { liveEstimate, aiEstimate } from '../lib/estimate';
 import { proposeAngles, reworkText } from '../lib/devAssist';
 import { toast } from '../lib/toast';
 import { ideaStage, finalizeIdea, unfinalizeIdea, setFilmed } from '../lib/stage';
+import { ScriptVersions, saveAssembly } from '../components/ScriptVersions';
 
 const LEVELS: { id: ResearchLevelId; label: string; hint: string }[] = [
   { id: 'light', label: 'Légère', hint: 'Une scène ou une technique précise, simple à documenter.' },
@@ -575,7 +576,7 @@ async function syncScriptFromStructure(idea: Idea, beats: Beat[]) {
   const text = assembleScript(beats);
   if (!text || text === idea.scriptAssembled) return;
   const untouched = !idea.script.trim() || idea.script === (idea.scriptAssembled ?? '');
-  if (untouched) await updateIdea(idea.id, { script: text, scriptAssembled: text, scriptReviewed: false });
+  if (untouched) { await updateIdea(idea.id, { script: text, scriptAssembled: text, scriptReviewed: false }); await saveAssembly(idea.id, text); }
 }
 
 /** Deux onglets : la maquette de l'IA (jamais écrasée par toi) et ta version, que tu valides. */
@@ -594,6 +595,7 @@ function ScriptTabs({ idea, ctx, target, wpm }: { idea: Idea; ctx: any; target?:
       {src === 'structure' ? (
         <>
           <StructureSync idea={idea} />
+          <ScriptVersions idea={idea} />
           <Field table="ideas" id={idea.id} field="script" value={idea.script} multiline rows={10} versioned placeholder="Ton script apparaîtra ici dès que tous les temps forts de ta structure seront validés. Tu peux le retoucher ensuite." />
         </>
       ) : <ScriptAI idea={idea} ctx={ctx} target={target} wpm={wpm} />}
@@ -730,6 +732,7 @@ function StructureSync({ idea }: { idea: Idea }) {
     if (idea.script.trim() && idea.script !== idea.scriptAssembled && !confirm('Remplacer ton script par la structure assemblée ? (ta version actuelle reste dans l’historique)')) return;
     if (idea.script.trim()) await snapshot('ideas', idea.id, 'script', idea.script, 'manual');
     await updateIdea(idea.id, { script: text, scriptAssembled: text, scriptReviewed: false });
+    await saveAssembly(idea.id, text);
   };
   if (!total) return <p className="tiny muted struct-sync">Construis d’abord ta structure (étape Structure) : ses temps forts deviendront ton script.</p>;
   if (!text) return <p className="small struct-sync">Valide tous les temps forts de ta structure pour assembler ton script : <b>{ok}/{total} validés</b>.</p>;

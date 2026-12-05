@@ -1161,3 +1161,14 @@ body:has(.more-sheet) .demo-banner { display: none; }
 .struct-sync.changed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(224, 138, 82, .1); border: 1px solid rgba(224, 138, 82, .35); }
 .script-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .script-source .seg { flex-wrap: nowrap; }
+
+/* ---- Versions du script assemblé ---- */
+.sv { margin: 0 0 10px; }
+.sv-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sv-chip { border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: .78rem; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.sv-chip.cur { border-color: rgba(224, 138, 82, .55); }
+.sv-chip.on { background: #e08a52; color: #1c1815; border-color: #e08a52; }
+.sv-panel { margin-top: 8px; padding: 12px; border-radius: 14px; background: rgba(0, 0, 0, .18); border: 1px solid rgba(255, 255, 255, .08); }
+.sv-text { margin: 8px 0 0; white-space: pre-wrap; }
+.sv-add { background: rgba(132, 184, 108, .25); color: #c9e6bb; border-radius: 3px; }
+.sv-del { background: rgba(214, 96, 86, .18); color: #e8a39c; text-decoration: line-through; border-radius: 3px; }
