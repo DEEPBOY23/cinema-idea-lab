@@ -1172,3 +1172,6 @@ body:has(.more-sheet) .demo-banner { display: none; }
 .sv-text { margin: 8px 0 0; white-space: pre-wrap; }
 .sv-add { background: rgba(132, 184, 108, .25); color: #c9e6bb; border-radius: 3px; }
 .sv-del { background: rgba(214, 96, 86, .18); color: #e8a39c; text-decoration: line-through; border-radius: 3px; }
+.refs-box { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
+.refs-box summary { cursor: pointer; }
+.refs-box .field { margin-top: 8px; }

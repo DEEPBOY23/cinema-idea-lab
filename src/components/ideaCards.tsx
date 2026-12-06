@@ -7,7 +7,7 @@ import { ideaProgress, bandOf, BAND_LABEL, groupFamilies, type Family } from '..
 import { variantFamilies } from '../lib/create';
 import { ideaStage, setFilmed } from '../lib/stage';
 import { stepOf } from './pickers';
-import { updateIdea } from '../lib/actions';
+import { updateIdea, softDelete } from '../lib/actions';
 import { Modal } from './ui';
 import { toast } from '../lib/toast';
 
@@ -247,6 +247,7 @@ function IdeaMenu({ idea, all, onClose }: { idea: Idea; all: Idea[]; onClose: ()
           <button className="btn" disabled={parent === (idea.parentId ?? '')} onClick={() => act(() => updateIdea(idea.id, { parentId: parent || undefined }), parent ? 'Rangée comme variante.' : 'Idée indépendante.')}>Ranger</button>
         </div>
         <button className="btn ghost" style={{ marginTop: 14 }} onClick={() => act(() => updateIdea(idea.id, { favorite: !idea.favorite }), idea.favorite ? 'Désépinglée.' : 'Épinglée en haut.')}><Pin size={15} /> {idea.favorite ? 'Désépingler' : 'Épingler en haut'}</button>
+        <button className="btn ghost danger" style={{ marginTop: 8 }} onClick={() => { if (confirm(`Mettre « ${idea.title} » à la corbeille ? (récupérable dans Paramètres → Corbeille)`)) act(() => softDelete('ideas', idea.id), 'Idée mise à la corbeille.'); }}>Supprimer (corbeille)</button>
       </div>
     </Modal>
   );

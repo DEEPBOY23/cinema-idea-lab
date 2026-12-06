@@ -21,6 +21,7 @@ export function WebSourceFinder({ subject, idea }: { subject: string; idea?: Ide
   const [wideRes, setWideRes] = useState(false);
 
   const [refused, setRefused] = useState(groundingRefused());
+  const [refs, setRefs] = useRefs(idea?.id ?? subject);
   if (getProvider() === 'none') {
     return <p className="small muted">Recherche assistée : branche <a href="#/settings">Gemini (gratuit)</a> dans Paramètres. En attendant, utilise les liens de recherche ci-dessous.</p>;
   }
@@ -36,6 +37,7 @@ export function WebSourceFinder({ subject, idea }: { subject: string; idea?: Ide
       `Sujet : ${subject || idea?.title || ''}`,
       iw.length ? `Œuvre(s) : ${iw.join(' ; ')}` : '',
       idea?.observation ? `Mon observation : ${idea.observation}` : '',
+      ...refsLines(refs),
       wide
         ? `ÉLARGIS la recherche : thèmes voisins, autres films ou séries qui utilisent le même procédé, théorie du cinéma, publicités et clips à la cinématographie remarquable (storytelling, direction de la photographie), vidéos d'analyse. Commence chaque note par « Pertinence : forte », « moyenne » ou « faible » par rapport au sujet.`
         : `Cherche sur le web des sources RÉELLES, gratuites et fiables : interviews du réalisateur ou du directeur de la photographie, articles de fond sur la cinématographie (American Cinematographer, IndieWire, No Film School, revues de cinéma…), making-of, analyses de mise en scène, masterclasses. Inclus aussi les publicités dont la cinématographie est remarquable quand c'est pertinent (shots.net, LBBOnline, Campaign, making-of de pubs).`,
@@ -75,6 +77,7 @@ export function WebSourceFinder({ subject, idea }: { subject: string; idea?: Ide
   return (
     <div className="card">
       <div className="row between wrap">
+        <div style={{ flexBasis: '100%' }}><RefsBox refs={refs} set={setRefs} /></div>
         <div><h3 style={{ margin: 0 }}>Vraies sources sur le web</h3><p className="tiny muted" style={{ margin: '4px 0 0' }}>Gemini cherche sur Google. Seuls les liens trouvés par la recherche sont gardés.</p></div>
         {busy ? <button className="btn sm" onClick={() => abort.current?.abort()}>Annuler…</button>
           : <span className="row wrap"><button className="btn sm primary" disabled={!(subject || idea)} onClick={() => run()}>Chercher des sources</button><button className="btn sm" disabled={!(subject || idea)} onClick={() => run(true)} title="Thèmes voisins, autres œuvres, pubs : plus de résultats, parfois moins ciblés">Élargir la recherche</button></span>}
@@ -128,12 +131,13 @@ function LeadsFinder({ subject, idea, onRetry }: { subject: string; idea?: Idea;
   const formats = useFormats();
   const [busy, setBusy] = useState(false);
   const [leads, setLeads] = useState<ResearchLead[] | null>(null);
+  const [refs, setRefs] = useRefs(idea?.id ?? subject);
   const [msg, setMsg] = useState('');
   const abort = useRef<AbortController | null>(null);
   const run = async () => {
     const iw = works.filter((w) => idea?.workIds.includes(w.id)).map((w) => `${w.title}${w.year ? ` (${w.year})` : ''}${w.director ? `, ${w.director}` : ''}`);
     const fmt = formats.find((f) => f.id === idea?.formatId);
-    const prompt = [`Sujet : ${subject || idea?.title || ''}`, iw.length ? `Œuvre(s) : ${iw.join(' ; ')}` : '', fmt ? `Format : ${fmt.name} — ${fmt.promise}` : '', idea?.observation ? `Observation : ${idea.observation}` : '', idea?.angle ? `Angle : ${idea.angle}` : ''].filter(Boolean).join('\n');
+    const prompt = [`Sujet : ${subject || idea?.title || ''}`, iw.length ? `Œuvre(s) : ${iw.join(' ; ')}` : '', fmt ? `Format : ${fmt.name} — ${fmt.promise}` : '', idea?.observation ? `Observation : ${idea.observation}` : '', idea?.angle ? `Angle : ${idea.angle}` : '', ...refsLines(refs)].filter(Boolean).join('\n');
     setBusy(true); setMsg('');
     abort.current = new AbortController();
     try { setLeads(await researchLeads(prompt, abort.current.signal)); }
@@ -143,6 +147,7 @@ function LeadsFinder({ subject, idea, onRetry }: { subject: string; idea?: Idea;
   return (
     <div className="card">
       <div className="row between wrap">
+        <div style={{ flexBasis: '100%' }}><RefsBox refs={refs} set={setRefs} /></div>
         <div><h3 style={{ margin: 0 }}>Pistes de recherche</h3><p className="tiny muted" style={{ margin: '4px 0 0' }}>Offre gratuite : l’assistant te dit quoi chercher et où. Chaque piste ouvre la recherche toute prête ; aucun lien inventé.</p></div>
         {busy ? <button className="btn sm" onClick={() => abort.current?.abort()}>Annuler…</button>
           : <button className="btn sm primary" disabled={!(subject || idea)} onClick={run}>✦ {leads ? 'Autres pistes' : 'Trouver des pistes'}</button>}
@@ -161,5 +166,30 @@ function LeadsFinder({ subject, idea, onRetry }: { subject: string; idea?: Idea;
       )}
       {onRetry && <p className="tiny muted" style={{ marginTop: 8 }}>Les vrais liens automatiques (recherche Google) demandent le plan Payant. <button className="btn sm ghost" onClick={onRetry}>Réessayer la recherche Google</button></p>}
     </div>
+  );
+}
+
+/** Références (films, œuvres) et indications pour orienter la recherche de sources. Mémorisées par idée sur l'appareil. */
+interface Refs { films: string; notes: string }
+function useRefs(key: string) {
+  const k = 'cil.refs.' + key;
+  const [refs, setRefs] = useState<Refs>(() => { try { return JSON.parse(localStorage.getItem(k) || '') as Refs; } catch { return { films: '', notes: '' }; } });
+  const set = (p: Partial<Refs>) => { const v = { ...refs, ...p }; setRefs(v); try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* */ } };
+  return [refs, set] as const;
+}
+const refsLines = (r: Refs) => [
+  r.films.trim() ? `Références à prendre en compte (films, séries, œuvres) : ${r.films.trim()}. Axe la recherche sur ces références et leur lien avec le sujet.` : '',
+  r.notes.trim() ? `Indications de l'auteur pour la recherche : ${r.notes.trim()}` : '',
+  r.films.trim() || r.notes.trim() ? 'Propose aussi 2 à 4 films ou séries sur lesquels je peux m’appuyer (titre, année, pourquoi).' : '',
+];
+function RefsBox({ refs, set }: { refs: Refs; set: (p: Partial<Refs>) => void }) {
+  return (
+    <details className="refs-box" open={!!(refs.films || refs.notes)}>
+      <summary className="small">🎬 Références et indications (facultatif)</summary>
+      <label className="field"><span className="field-label">Films ou œuvres de référence</span>
+        <input value={refs.films} onChange={(e) => set({ films: e.target.value })} placeholder="Ex. Her, In the Mood for Love, Blade Runner 2049" /></label>
+      <label className="field"><span className="field-label">Ce que tu cherches</span>
+        <textarea rows={2} value={refs.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Ex. le travail de la couleur sur les costumes, interviews du chef opérateur, comparaisons avec d’autres films" /></label>
+    </details>
   );
 }
