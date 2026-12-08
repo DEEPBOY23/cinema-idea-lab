@@ -23,6 +23,7 @@ import { proposeAngles, reworkText } from '../lib/devAssist';
 import { toast } from '../lib/toast';
 import { ideaStage, finalizeIdea, unfinalizeIdea, setFilmed } from '../lib/stage';
 import { ScriptVersions, saveAssembly } from '../components/ScriptVersions';
+import { seriesFromIdea } from '../lib/fast';
 
 const LEVELS: { id: ResearchLevelId; label: string; hint: string }[] = [
   { id: 'light', label: 'Légère', hint: 'Une scène ou une technique précise, simple à documenter.' },
@@ -91,6 +92,7 @@ export default function IdeaDetail({ id }: { id: string }) {
       <div className="row between wrap" style={{ marginBottom: 6 }}>
         <a href="#/ideas" className="small">← Idées</a>
         <div className="row">
+          <button className="btn sm fast-btn" onClick={async () => { if (!idea.fast) await up({ fast: seriesFromIdea(idea, iWorks[0]?.title ?? '') }); go(`fast/${id}`); }}>⚡ {idea.fast ? 'Ma série' : 'En faire une série'} « Tu l’as vu ou pas ? »</button>
           <a className="btn sm" href={`#/atelier?idea=${id}`}>Ouvrir dans l’atelier</a>
           <button className="btn sm ghost danger" onClick={async () => { if (confirm('Mettre cette idée à la corbeille ? (récupérable depuis Paramètres)')) { await softDelete('ideas', id); go('ideas'); } }}>Corbeille</button>
         </div>

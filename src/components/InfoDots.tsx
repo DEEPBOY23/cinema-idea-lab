@@ -99,6 +99,13 @@ export const INFOS: Info[] = [
   { page: 'atelier', sel: 'h3', has: 'Choisis une idée', t: 'Idée travaillée', d: 'L’outil travaille sur cette idée et enregistre ses réponses dans sa fiche.' },
 
   // ---- Bac à idées
+  { page: 'idea', sel: '.fast-btn', t: 'Tu l’as vu ou pas ?', d: 'Transforme cette idée en série de vidéos de 30 s : une scène par épisode. Tes observations deviennent tes premières scènes.' },
+  { page: 'bac', sel: 'button', has: 'Développer dans Créer', t: 'Développer dans Créer', d: 'Envoie cette idée dans Créer : Gemini en tire aussitôt plusieurs idées et angles.' },
+  { page: 'fast', sel: '.fast-legend', t: 'Tes scènes / celles de Gemini', d: 'Cuivre : les scènes que tu as écrites. Bleu : celles que Gemini propose à partir des tiennes. À vérifier dans le film avant de les garder.' },
+  { page: 'fast', sel: '.fast-confirm', t: 'Confirmer la scène', d: 'Film, nom de la scène, ce qu’on voit, et l’idée d’où elle vient. L’épisode ne s’écrit qu’une fois la scène confirmée.' },
+  { page: 'fast', sel: '.fast-meter', t: 'Le chrono', d: 'Secondes à l’oral, calculées sur ton débit (Paramètres). Au-delà de 30 s, il passe au rouge : coupe.' },
+  { page: 'fast', sel: '.fast-hooks', t: 'Hooks A · B · C · D', d: 'Une proposition par famille de ta bible Reels : image, titre, face caméra, hybride. Touche-en un pour le prendre.' },
+  { page: 'fast', sel: '.fast-block', t: 'Structure fixe', d: 'Hook → la scène → ce qu’on voit → pourquoi ça marche → relance. Le bloc « autre film » est facultatif.' },
   { page: 'bac', sel: 'textarea', t: 'Ta liste en vrac', d: 'Colle tes notes telles quelles. L’assistant les sépare en idées distinctes.' },
   { page: 'bac', sel: 'h2', up: 1, has: 'À trier', t: 'À trier', d: 'Les idées découpées, de la plus rapide à la plus longue. Garde-les (→ Bibliothèque) ou jette-les.' },
   { page: 'bac', sel: 'h2', up: 1, has: 'Mes idées en cours', t: 'Idées en cours', d: 'Tes idées existantes, pour voir si une nouvelle est en fait une variante.' },

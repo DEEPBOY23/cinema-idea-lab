@@ -390,6 +390,17 @@ export async function researchLeads(prompt: string, signal?: AbortSignal): Promi
 async function demoJson<T>(system: string, signal?: AbortSignal): Promise<{ data: T; model: string }> {
   await new Promise<void>((res, rej) => { const t = setTimeout(res, 1600); signal?.addEventListener('abort', () => { clearTimeout(t); rej(Object.assign(new Error('Annulé'), { name: 'AbortError' })); }); });
   if (system.includes('"ideas":[')) { const { DEMO_GENERATED } = await import('./demoSeed'); return { data: { ideas: DEMO_GENERATED } as T, model: 'visite (simulé)' }; }
+  if (system.includes('"hooks":[')) return { data: { hooks: [
+    { kind: 'A', text: 'Elle sort de la salle de bain. Et tout devient vert.', visual: 'Le plan du néon, 2 s plein écran, sans texte' },
+    { kind: 'B', text: 'Une lumière verte pour ressusciter une morte.', visual: 'Titre en 2 temps : « UNE LUMIÈRE » / « POUR UNE MORTE »' },
+    { kind: 'C', text: 'Ce néon vert, Hitchcock l’a placé là exprès.', visual: 'Insert 1,5 s sur le néon' },
+    { kind: 'D', text: 'Le vert revient. Et Scottie ne le voit pas.', visual: 'Plan 1,5 s → toi 2 s → collage vert' },
+  ] } as T, model: 'visite (simulé)' };
+  if (system.includes('"scenes":[')) return { data: { scenes: [
+    { film: 'Vertigo (1958)', moment: 'Le cimetière de Carlotta', text: 'Madeleine devant la tombe de Carlotta, dans une lumière brumeuse et verte.', why: 'Le vert associé à la mort, dès le début (à vérifier).' },
+  ] } as T, model: 'visite (simulé)' };
+  if (system.includes('"script":{')) return { data: { script: { hook: '', scene: 'Vertigo, la chambre d’hôtel de Judy.', observation: 'Elle sort de la salle de bain dans un brouillard vert.', why: 'Le vert, c’est Madeleine qui revient. Scottie croit la ressusciter, et la lumière lui donne raison.', mention: '', relance: 'Maintenant, regarde la robe de Judy dans la rue. Tu l’as vu ou pas ?' } } as T, model: 'visite (simulé)' };
+  if (system.includes('Tu identifies une scène')) return { data: { film: 'Vertigo (1958)', moment: 'Une scène de Vertigo', timecode: '' } as T, model: 'visite (simulé)' };
   if (system.includes('NOUVEAUX angles')) return { data: { angles: ['Le corail disparaît dans les scènes de dispute', 'Comparer avec la palette froide de Blade Runner 2049', 'Ce que la couleur dit du futur imaginé par le film'] } as T, model: 'visite (simulé)' };
   throw new Error(DEMO_AI_MESSAGE);
 }

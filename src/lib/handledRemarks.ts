@@ -14,4 +14,5 @@ export const HANDLED_BY_CLAUDE: Record<string, string> = Object.fromEntries([
   ['5095462e-f899-4947-b803-6d3c4cf0c3d7', '2026-12-06'], // sources à partir de films de référence
   ['5805faad-1127-43e4-9f7e-2d92ba51f859', '2026-12-06'], // références + indications dans la recherche de sources
   ['3060b7d3-23b9-41fd-917e-8e05c7fce709', '2026-12-06'], // supprimer une idée depuis le menu // script assemblé depuis la structure + versions
+  ['41a27718-0202-417b-82c2-3c94fb0e089e', '2026-12-08'], // IA pour la génération d'idées (bac → Créer)
 ]);

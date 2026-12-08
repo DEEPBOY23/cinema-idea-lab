@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dictate, useAIProvider } from '../components/ui';
 import { useMemory } from '../components/assist';
 import { createIdea, updateIdea } from '../lib/actions';
@@ -31,6 +31,12 @@ export default function Create() {
   const folded = ideas.length > 0 && !editing && !busy;
 
   const setSeedSaved = (t: string) => { setSeed(t); save(DRAFT, t); };
+  // Venu du Bac à idées (« Développer dans Créer ») : la génération part toute seule.
+  useEffect(() => {
+    let auto = false;
+    try { auto = localStorage.getItem('cil.create.autogen') === '1'; localStorage.removeItem('cil.create.autogen'); } catch { /* */ }
+    if (auto && seed.trim() && provider !== 'none') generate();
+  }, []);
   const setIdeasSaved = (v: GeneratedIdea[]) => { setIdeas(v); save(RESULTS, v); };
 
   const generate = async () => {

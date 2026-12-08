@@ -78,9 +78,31 @@ export interface Idea {
   plannedWeek?: string; // 'YYYY-Www'
   suggestions?: Suggestions; // formats proposés (IA ou règles locales)
   favorite?: boolean;
+  fast?: FastSeries; // série « Tu l'as vu ou pas ? » : une scène = une vidéo de 30 s max
   comments: Comment[];
   deletedAt?: number;
 }
+
+/** « Tu l'as vu ou pas ? » (Fast Cut) : 30 s max, on part d'une scène précise. */
+export type HookKind = 'A' | 'B' | 'C' | 'D';
+export interface FastHook { kind: HookKind; text: string; visual: string }
+export interface FastParts { hook: string; scene: string; observation: string; why: string; mention: string; relance: string }
+export interface FastScene {
+  id: string;
+  text: string; // la scène : ce qu'on voit (écrite par toi, ou proposée par Gemini)
+  source: 'moi' | 'ia';
+  film?: string; // de quel film on part (par défaut celui de la série)
+  moment?: string; // le nom de la scène, ex. « Le dîner chez Ernie's »
+  confirmed?: boolean; // tu as confirmé film + scène : l'épisode peut commencer
+  why?: string; // pour une scène proposée : ce qu'elle apporte
+  timecode?: string;
+  hooks?: FastHook[];
+  hookKind?: HookKind;
+  parts?: FastParts;
+  done?: boolean;
+  createdAt: number;
+}
+export interface FastSeries { film: string; concept: string; scenes: FastScene[] }
 
 export interface IdeaEvent {
   id: string;

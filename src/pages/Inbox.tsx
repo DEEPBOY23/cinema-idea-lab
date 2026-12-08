@@ -131,6 +131,7 @@ function InboxCard({ it, rank, memory, onConvert, onConvertStay }: { it: InboxIt
       <div className="row wrap" style={{ marginTop: 8 }}>
         <button className="btn sm primary" onClick={onConvert}>Créer l’idée et l’ouvrir</button>
         <button className="btn sm" onClick={onConvertStay}>Créer l’idée</button>
+        <button className="btn sm" title="Gemini en tire plusieurs idées et angles dans Créer" onClick={() => { try { localStorage.setItem('cil.create.draft', JSON.stringify(it.raw)); localStorage.setItem('cil.create.results', '[]'); localStorage.setItem('cil.create.autogen', '1'); } catch { /* */ } location.hash = '/creer'; }}>✦ Développer dans Créer</button>
         <button className="btn sm ghost" onClick={() => db.inbox.update(it.id, { status: 'dismissed', updatedAt: Date.now() })}>Ignorer</button>
       </div>
       <p className="tiny muted" style={{ margin: '6px 0 0' }}>{it.suggestions?.source === 'ia' ? `Estimation par ${it.suggestions.model}` : 'Estimation simple, sans IA'} · indicative, ajustable dans la fiche. Rapide ne veut pas dire meilleur.</p>

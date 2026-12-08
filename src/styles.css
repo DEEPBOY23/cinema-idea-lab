@@ -1175,3 +1175,35 @@ body:has(.more-sheet) .demo-banner { display: none; }
 .refs-box { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
 .refs-box summary { cursor: pointer; }
 .refs-box .field { margin-top: 8px; }
+
+/* ---------- ⚡ Tu l'as vu ou pas ? (Fast Cut) ---------- */
+.fast-kicker { display: inline-block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #e08a52; font-weight: 700; margin-bottom: 2px; }
+.fast-btn { border-color: color-mix(in srgb, #e08a52 55%, transparent); }
+.fast-legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 0 4px; font-size: .82rem; }
+.fast-legend .fl::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.fast-legend .fl.moi::before { background: #e08a52; }
+.fast-legend .fl.ia::before { background: #6e9fd0; }
+.fast-scene { margin-top: 10px; border-left: 4px solid #e08a52; cursor: pointer; }
+.fast-scene.ia { border-left-color: #6e9fd0; }
+.fast-confirm { cursor: default; background: color-mix(in srgb, #e08a52 7%, var(--card, transparent)); }
+.fast-confirm.ia { background: color-mix(in srgb, #6e9fd0 8%, var(--card, transparent)); }
+.fast-hookline { margin: 6px 0 0; font-style: italic; }
+.fast-go { color: #e08a52; font-weight: 600; }
+.fast-recap { border-left: 4px solid #e08a52; }
+.fast-recap.ia { border-left-color: #6e9fd0; }
+.linkish { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.fast-meter { position: sticky; top: 8px; z-index: 3; display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, #151010 70%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.fast-meter-bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
+.fast-meter-bar i { display: block; height: 100%; background: linear-gradient(90deg, #84b86c, #e08a52); border-radius: 6px; transition: width .25s; }
+.fast-meter.over .fast-meter-bar i { background: #d9645a; }
+.fast-meter.over .small { color: #f0a097; }
+.fast-hooks { display: grid; gap: 8px; }
+@media (min-width: 760px) { .fast-hooks { grid-template-columns: 1fr 1fr; } }
+.fast-hook { display: flex; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: inherit; font: inherit; font-size: .88rem; line-height: 1.4; cursor: pointer; }
+.fast-hook.on { border-color: #e08a52; background: color-mix(in srgb, #e08a52 12%, transparent); }
+.fast-hk { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, #e08a52 30%, transparent); color: #f3c9a8; }
+.fast-block { margin-top: 12px; }
+.fast-block textarea { margin-top: 4px; }
+.fast-block.opt { opacity: .85; }
+.sv-cmp { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted, #aaa); }
+.sv-cmp select { padding: 2px 6px; font-size: .8rem; width: auto; }

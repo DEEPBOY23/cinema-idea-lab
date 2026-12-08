@@ -4,7 +4,7 @@ import { TourHelpButton } from './Tour';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Home, Inbox, LayoutGrid, BookOpen, PenTool, Film, Lightbulb, FolderOpen, CalendarDays, BarChart3, Settings,
-  Wand2, MessageSquarePlus, ChevronLeft, ChevronRight, Search, Bell, Plus, Star, MoreHorizontal, Mic, Check, Sparkles, X,
+  Wand2, MessageSquarePlus, ChevronLeft, ChevronRight, Search, Bell, Plus, Star, MoreHorizontal, Mic, Check, Sparkles, X, Zap,
 } from 'lucide-react';
 import { db } from '../db';
 import { go, useIdeas, useSources, useWorks, useFormats, useSettings, useSync } from '../hooks';
@@ -22,6 +22,7 @@ export const NAV = [
   { path: 'creer', label: 'Créer', Icon: Wand2, group: 'Créer' },
   { path: 'bac', label: 'Bac à idées', Icon: Inbox, group: 'Créer', hint: 'Vider ta tête, trier plus tard' },
   { path: 'atelier', label: 'Atelier éditorial', Icon: PenTool, group: 'Créer', hint: 'Angles, structure, script' },
+  { path: 'fast', label: 'Tu l’as vu ou pas ?', Icon: Zap, group: 'Créer', hint: 'Fast Cut · une scène en 30 s' },
   { path: 'ideas', label: 'Bibliothèque', Icon: Lightbulb, group: 'Organiser' },
   { path: 'articles', label: 'Articles', Icon: FolderOpen, group: 'Organiser', hint: 'Tes lectures et liens' },
   { path: 'docs', label: 'Documentation', Icon: BookOpen, group: 'Organiser', hint: 'Notes et sources par idée' },
@@ -147,7 +148,7 @@ export function Dock({ top, onCapture, onMore }: { top: string; onCapture: () =>
 
 // Catégories du menu « Plus » : nom, sous-titre, teinte (mate, accordée aux statuts), écrans.
 const MORE_GROUPS: [string, string, string, string[]][] = [
-  ['Écrire', 'Trier et travailler tes idées', 'copper', ['bac', 'atelier']],
+  ['Écrire', 'Trier et travailler tes idées', 'copper', ['bac', 'fast', 'atelier']],
   ['Ressources', 'Ce qui nourrit tes vidéos', 'blue', ['docs', 'articles', 'films', 'formats']],
   ['Suivre', 'Ton rythme et l’app', 'green', ['planning', 'stats', 'ameliorations']],
 ];

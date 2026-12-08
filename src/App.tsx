@@ -12,6 +12,7 @@ import Workshop from './pages/Workshop';
 import Films from './pages/Films';
 import Ideas from './pages/Ideas';
 import Inbox from './pages/Inbox';
+import Fast from './pages/Fast';
 import Articles from './pages/Articles';
 import IdeaDetail from './pages/IdeaDetail';
 import Planning from './pages/Planning';
@@ -108,6 +109,7 @@ export default function App() {
     case 'creer': page = <Create />; break;
     case 'ameliorations': page = <Improvements />; break;
     case 'bac': page = <Inbox />; break;
+    case 'fast': page = <Fast id={path[1]} sceneId={path[2]} />; break;
     case 'articles': page = <Articles />; break;
     case 'formats': page = <Formats id={path[1]} />; break;
     case 'docs': page = <Docs sub={path[1]} id={path[2]} query={query} />; break;

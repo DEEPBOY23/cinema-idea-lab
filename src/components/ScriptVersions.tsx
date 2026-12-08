@@ -35,16 +35,18 @@ const when = (t: number) => new Date(t).toLocaleString('fr-FR', { day: '2-digit'
 export function ScriptVersions({ idea }: { idea: Idea }) {
   const versions = useLiveQuery(() => db.versions.where('[entityId+field]').equals([idea.id, ASSEMBLY_FIELD]).sortBy('at'), [idea.id]) ?? [];
   const [sel, setSel] = useState<number | null>(null);
+  const [cmp, setCmp] = useState<number | null>(null); // version de comparaison choisie (par défaut : la précédente)
   if (!versions.length) return null;
   const k = sel ?? null;
   const v = k !== null ? versions[k] : null;
-  const prev = k !== null && k > 0 ? versions[k - 1] : null;
+  const c = k === null ? null : cmp !== null && cmp !== k && cmp < versions.length ? cmp : k > 0 ? k - 1 : null;
+  const prev = c !== null ? versions[c] : null;
   return (
     <div className="sv">
       <div className="sv-chips">
         <span className="tiny muted">Versions assemblées :</span>
         {versions.map((x, i) => (
-          <button key={x.id} className={`sv-chip${k === i ? ' on' : ''}${x.value === idea.script ? ' cur' : ''}`} onClick={() => setSel(k === i ? null : i)} title={when(x.at)}>
+          <button key={x.id} className={`sv-chip${k === i ? ' on' : ''}${x.value === idea.script ? ' cur' : ''}`} onClick={() => { setSel(k === i ? null : i); setCmp(null); }} title={when(x.at)}>
             V{i + 1}{x.value === idea.script ? ' · actuelle' : ''}
           </button>
         ))}
@@ -52,7 +54,16 @@ export function ScriptVersions({ idea }: { idea: Idea }) {
       {v && (
         <div className="sv-panel">
           <div className="row between wrap" style={{ gap: 8 }}>
-            <span className="small"><b>V{k! + 1}</b> · {when(v.at)}{prev ? ` · comparée à V${k!}` : ' · première version'}</span>
+            <span className="small row wrap" style={{ gap: 6, alignItems: 'center' }}><b>V{k! + 1}</b> · {when(v.at)}
+              {versions.length > 1 && (
+                <label className="sv-cmp">comparée à
+                  <select value={c ?? ''} onChange={(e) => setCmp(e.target.value === '' ? null : Number(e.target.value))}>
+                    {k === 0 && <option value="">rien (première version)</option>}
+                    {versions.map((x, i) => i === k ? null : <option key={x.id} value={i}>V{i + 1}{i === k! - 1 ? ' (précédente)' : ''}</option>)}
+                  </select>
+                </label>
+              )}
+            </span>
             {v.value !== idea.script && (
               <button className="btn sm" onClick={async () => {
                 if (!confirm(`Reprendre la V${k! + 1} comme script ? (ton script actuel reste dans l’historique)`)) return;
@@ -62,7 +73,7 @@ export function ScriptVersions({ idea }: { idea: Idea }) {
               }}>Reprendre cette version</button>
             )}
           </div>
-          {prev && <p className="tiny muted" style={{ margin: '6px 0' }}><span className="sv-del">barré rouge</span> = enlevé · <span className="sv-add">surligné vert</span> = ajouté, par rapport à V{k!}</p>}
+          {prev && <p className="tiny muted" style={{ margin: '6px 0' }}><span className="sv-del">barré rouge</span> = enlevé · <span className="sv-add">surligné vert</span> = ajouté, par rapport à V{c! + 1}</p>}
           <pre className="script-view sv-text">{prev ? diffWords(prev.value, v.value).map((p, i) => p.k === 'same' ? p.t : <span key={i} className={p.k === 'add' ? 'sv-add' : 'sv-del'}>{p.t}</span>) : v.value}</pre>
         </div>
       )}
